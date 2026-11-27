@@ -1,7 +1,7 @@
 // Manual eval of the Telegram intent layer (generic fixtures).
 //   DEEPSEEK_KEY=... node scripts/eval-bot.mjs
-import { askJSON } from '../lib/llm.js';
-import { intentPrompt } from '../lib/bot.js';
+import { chatJSON } from '../lib/llm.js';
+import { buildChatPrompt, CHAT_SYSTEM } from '../lib/bot.js';
 import { normalizeActions } from '../lib/actions.js';
 
 const fixtures = [
@@ -16,9 +16,13 @@ const fixtures = [
   { text: 'THE LANDLORD of unit 39: all money sent is business rent.', want: { type: 'rule', payee: 'landlord', bucket: 'Business', category: 'rent' } },
   { text: 'Hide PAYEE A and PAYEE B transactions', want: { type: 'hide', payee: 'payee a' } },
   { text: 'No no personal, not business. My salary', want: { bucket: 'Personal' }, history: ['PAYEE D credits are for Business / Staff'] },
-  { text: 'PAYEE D credits are Personal, Teaching Payments', want: { type: 'rule', payee: 'payee d', bucket: 'Personal', category: 'teaching', direction: 'CREDIT' } }
+  { text: 'PAYEE D credits are Personal, Teaching Payments', want: { type: 'rule', payee: 'payee d', bucket: 'Personal', category: 'teaching', direction: 'CREDIT' } },
+  { text: 'How much did I spend on chai last month?', want: { type: 'report', metric: 'spend', category: 'chai' } },
+  { text: 'Who did I pay the most this month?', want: { type: 'report', group: 'payee' } },
+  { text: 'Show me anything from THANDI COFFEE WALA in November', want: { type: 'transactions', payee: 'thandi' } }
 ];
 
+const EMPTY_BRIEF = 'SHEET 0 rows · (no data) · today 2026-11-27 (IST)\nMONTHS (oldest first):\n(none)';
 const matches = (want, got) => (want instanceof RegExp ? want.test(got) : String(got || '').toLowerCase().includes(String(want).toLowerCase()));
 
 if (!process.env.DEEPSEEK_KEY) {
@@ -30,7 +34,13 @@ let pass = 0;
 for (const f of fixtures) {
   let got = {};
   try {
-    const data = (await askJSON(intentPrompt(f.text, null, [], f.history || []))).data;
+    const data = (await chatJSON([
+      { role: 'system', content: CHAT_SYSTEM },
+      { role: 'user', content: buildChatPrompt({
+        text: f.text, question: null, categories: [], brief: EMPTY_BRIEF, today: '2026-11-27',
+        history: (f.history || []).map(h => ({ role: 'owner', text: h })), lastPayee: ''
+      }) }
+    ], { temperature: 0 })).data;
     got = normalizeActions(data)[0] || {};
   } catch (err) { got = { error: err.message }; }
   const w = f.want;
@@ -39,7 +49,9 @@ for (const f of fixtures) {
     && (!w.ref || matches(w.ref, got.match_ref) || matches(w.ref, got.payee))
     && (!w.payee || matches(w.payee, got.payee) || matches(w.payee, (got.payees || []).join(' ')))
     && (!w.bucket || got.bucket === w.bucket)
-    && (!w.category || matches(w.category, got.category))
+    && (!w.category || matches(w.category, got.category || got.category_query))
+    && (!w.metric || String(got.metric || '').toLowerCase() === w.metric)
+    && (!w.group || String(got.group_by || '').toLowerCase() === w.group)
     && (!w.direction || String(got.direction || '').toUpperCase() === w.direction)
     && (!w.note || matches(w.note, got.note))
     && (w.hide === undefined || !!got.hide === w.hide);

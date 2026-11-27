@@ -8,7 +8,9 @@
     "node": "26.x"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "notify": "node scripts/notify-owner.mjs",
+    "eval:bot": "node scripts/eval-bot.mjs"
   },
   "dependencies": {
     "google-auth-library": "^9.14.2",

@@ -62,3 +62,15 @@ test('planAction resolves hide/note and describePlan', () => {
   assert.equal(plan[0].targets.length, 1);
   assert.equal(describePlan(plan).length, 2);
 });
+
+test('report actions are read-only, normalised and never previewed', () => {
+  const action = normalizeActions({ actions: [{ type: 'report', metric: 'SPEND', group_by: 'Payee', category_query: 'chai' }] })[0];
+  assert.equal(action.type, 'report');
+  const plan = planAction(action, rows);
+  assert.equal(plan.needs.length, 0);
+  assert.equal(plan.action.metric, 'spend');
+  assert.equal(plan.action.group_by, 'payee');
+  assert.equal(plan.summary, '');
+  assert.equal(actionToIntent(action).intent, 'report');
+  assert.equal(normalizeActions({ intent: 'report', metric: 'income' })[0].type, 'report');
+});

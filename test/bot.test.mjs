@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { parseCommand, parsePeriod, splitSpendArgs, matchCategory, pickAllowed, BOT_COMMANDS, matchPayeeRows, matchBulkRows, isOwnerChat } from '../lib/bot.js';
+import { parseCommand, parsePeriod, splitSpendArgs, matchCategory, pickAllowed, BOT_COMMANDS, matchPayeeRows, matchBulkRows, isOwnerChat, CHAT_SYSTEM, buildChatPrompt } from '../lib/bot.js';
 import { ALLOWED_BUCKETS } from '../lib/config.js';
 
 test('matchPayeeRows finds named counterparties', () => {
@@ -88,4 +88,25 @@ test('matchCategory resolves the owner-friendly names', () => {
 test('pickAllowed normalises to the canonical value', () => {
   assert.equal(pickAllowed('personal', ALLOWED_BUCKETS), 'Personal');
   assert.equal(pickAllowed('nope', ALLOWED_BUCKETS), '');
+});
+
+test('chat prompt scopes the assistant to the sheet and carries data + memory', () => {
+  const prompt = buildChatPrompt({
+    text: 'how much on chai last month?',
+    question: null,
+    categories: ['Chai and snacks'],
+    history: [{ role: 'owner', text: 'hi' }, { role: 'bot', text: 'hello' }],
+    lastPayee: 'THANDI COFFEE WALA',
+    brief: 'MONTHS (oldest first):\n2026-10: in ₹1 out ₹2',
+    today: '2026-11-27',
+    pending: [{ type: 'rule', payee: 'THANDI COFFEE WALA' }]
+  });
+  assert.match(CHAT_SYSTEM, /ONLY/);
+  assert.match(CHAT_SYSTEM, /outside the transaction sheet/);
+  assert.match(prompt, /MONTHS \(oldest first\)/);
+  assert.match(prompt, /Owner: hi/);
+  assert.match(prompt, /You: hello/);
+  assert.match(prompt, /PENDING REQUEST/);
+  assert.match(prompt, /"type":"report"/);
+  assert.match(prompt, /Owner message: "how much on chai last month\?"/);
 });

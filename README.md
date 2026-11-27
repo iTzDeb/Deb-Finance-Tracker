@@ -16,9 +16,10 @@ and what is left — without a spreadsheet full of tabs.
 | **Smart categorisation** | Rules and AI suggestions learn your categories. When a merchant keeps landing under a generic category, or the same note repeats, it asks *"create this category?"* — never a silent change. |
 | **Three calm views** | Pending, Month and History — each with a single job. |
 | **Duplicate protection** | Reference, date and amount matching stops the same payment landing twice. |
-| **Plain-English Telegram assistant** | Text it like a person — "note – golgappe" after a confirmation, "list all cigarettes", or "confirm if the ₹13 ones are personal, cigarettes". It previews changes, answers checks without touching data, asks when unsure, and undoes in one tap. |
+| **Conversational Telegram assistant** | Text it like a person — "how much did I spend on chai last month?", "who did I pay the most this month?", or "all the ₹13 ones are cigarettes". Answers are grounded in your sheet (no invented numbers), follow-ups remember the conversation, changes are previewed, and every change undoes in one tap. It only talks about your transactions. |
 | **Shareable summary** | A password-protected, read-only page for the people who need the headline, not the keyboard. |
-| **Offline-ready PWA** | Install it on your phone; the shell opens instantly. |
+| **Installable family app** | Mom opens **https://deb-finance.vercel.app/mom** once in Chrome, taps *Install app*, and gets a home-screen icon that opens the family view directly. Optional *Stay signed in on this phone*. |
+| **Offline-ready PWA** | Install both pages on a phone; the shell opens instantly. |
 | **Your data, your sheet** | Stored in your own Google Sheet — no vendor lock-in. |
 | **Private by default** | Single-owner access key, secret webhook and an allow-listed Telegram chat. |
 
@@ -28,6 +29,17 @@ and what is left — without a spreadsheet full of tabs.
 2. **Confirm** — Pending asks only for the bucket and category it does not know; one tap.
 3. **Understand** — Month and History show money in, money out, what is left, and where it went.
 4. **Share (optional)** — a password-protected summary for family or a partner.
+
+## Family app (mom's phone)
+
+1. Open **https://deb-finance.vercel.app/mom** in Chrome on her phone.
+2. Enter the family password once, tick **Stay signed in on this phone**, and tap **View**.
+3. Tap **Install app** in the header (or Chrome's ⋮ → *Install app*). The home-screen
+   icon opens the family view directly, with no WhatsApp link to hunt.
+
+There is a second manifest (`mom-manifest.json`) so the installed app is named
+*Family Finance* and starts at the family view, not the owner app. Locking the
+page clears the saved password.
 
 ## Statement import
 

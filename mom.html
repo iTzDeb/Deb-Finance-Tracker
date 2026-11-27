@@ -7,6 +7,12 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5f2e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1512" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Family">
+<link rel="manifest" href="mom-manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=7">
 <title>Family view</title>
 <style>
 @font-face{font-family:"Instrument Sans";src:url("fonts/instrument-sans-latin.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
@@ -46,7 +52,8 @@ header{position:sticky;top:0;z-index:5;padding:calc(8px + env(safe-area-inset-to
 .hbar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(100% - 32px,680px);margin:0 auto}
 .brandline{display:flex;align-items:center;gap:11px;min-width:0}
 .brandline img{display:block;flex:none;width:40px;height:40px;border-radius:11px;object-fit:cover}
-.brandline b{font:400 21px/1.1 var(--serif);letter-spacing:-.01em;white-space:nowrap}
+.brandline b{min-width:0;overflow:hidden;text-overflow:ellipsis;font:400 21px/1.1 var(--serif);letter-spacing:-.01em;white-space:nowrap}
+.hactions{display:flex;flex:none;align-items:center;gap:8px}
 .lock{display:inline-flex;flex:none;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 11px;background:var(--paper);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:600 13.5px/1 var(--sans);letter-spacing:-.005em;transition:background-color .12s ease,transform .12s ease}
 .lock svg{width:15px;height:15px;flex:none}
 .lock:hover{background:var(--paper-2)}
@@ -55,10 +62,18 @@ main{display:flex;flex-direction:column;width:min(100% - 32px,680px);min-height:
 .gate{width:100%;max-width:400px;margin:auto;padding:26px 22px 24px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--card-highlight)}
 .gate h1{margin:0 0 8px;font:400 clamp(30px,6vw,38px)/1.02 var(--serif);letter-spacing:-.015em;text-wrap:balance}
 .gate p{margin:0 0 20px;max-width:34ch;color:var(--muted);font-size:14.5px;line-height:1.55;text-wrap:pretty}
+.hint{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 16px;padding:8px 8px 8px 13px;background:var(--paper);border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12.5px;line-height:1.4}
+.hint span{flex:1;min-width:0}
+.hint-x{display:grid;place-items:center;flex:none;width:32px;height:32px;padding:0;background:var(--paper-2);border:1px solid var(--line);border-radius:9px;color:var(--ink);transition:background-color .12s ease,transform .12s ease}
+.hint-x svg{width:12px;height:12px}
+.hint-x:hover{background:var(--line)}
+.hint-x:active{transform:scale(.94)}
 input{width:100%;color:var(--ink);font:inherit}
 .label{display:block;margin:0 0 7px;color:var(--muted);font:600 12.5px/1.35 var(--sans);letter-spacing:.005em}
 #pw{height:48px;padding:0 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;transition:border-color .12s ease}
 .err{display:none;margin:10px 0 0;padding:9px 12px;background:var(--red-soft);border-left:3px solid var(--red);border-radius:8px;color:var(--red);font-size:13.5px;line-height:1.45}
+.check{display:flex;align-items:center;gap:9px;min-height:44px;margin:12px 0 0;color:var(--muted);font:500 13.5px/1.35 var(--sans);cursor:pointer;-webkit-user-select:none;user-select:none}
+.check input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--brand)}
 .btn{width:100%;height:48px;margin-top:16px;background:var(--brand);border:0;border-radius:12px;color:var(--bg);font:650 15px/1 var(--sans);letter-spacing:-.01em;transition:background-color .12s ease,transform .12s ease}
 .btn:hover{background:var(--brand-dark)}
 .btn:active{transform:scale(.985)}
@@ -145,24 +160,33 @@ tr:last-child td{border-bottom:0}
 @media (min-width:820px){.overview{grid-template-columns:1.12fr .88fr;gap:14px;align-items:start}}
 @media (min-width:700px){.detail{inset:0;width:min(100% - 48px,480px);max-width:none;height:fit-content;margin:auto;padding:22px;border-bottom:1px solid var(--line);border-radius:18px}}
 @media (max-width:480px){.hbar,main{width:min(100% - 28px,680px)}main{padding-top:18px}.gate{padding:24px 18px 22px}.net{padding:15px 16px 14px}.summary{padding:0 15px}button.txn{padding:11px 14px;gap:10px}th,td{padding:9px 11px;font-size:12.5px}th{font-size:11.5px}}
+@media (max-width:384px){#install:not([hidden]) + #lock span{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <header><div class="hbar">
   <div class="brandline"><img src="favicon.png" alt=""><b>Family view</b></div>
-  <button class="lock" id="lock" type="button" hidden aria-label="Lock the family view">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg>
-    <span>Lock</span>
-  </button>
+  <div class="hactions">
+    <button class="lock" id="install" type="button" hidden aria-label="Install app">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v9.5"/><path d="m8 10.5 4 4 4-4"/><path d="M5.5 19h13"/></svg>
+      <span>Install app</span>
+    </button>
+    <button class="lock" id="lock" type="button" hidden aria-label="Lock the family view">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg>
+      <span>Lock</span>
+    </button>
+  </div>
 </div></header>
 <main>
+  <p class="hint" id="hint" hidden><span>Chrome ⋮ → Install app / Add to Home screen</span><button class="hint-x" id="hint-x" type="button" aria-label="Dismiss install hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></p>
   <section id="gate" class="gate">
     <h1>Family view</h1>
     <p>Please enter the password to see the monthly summary.</p>
     <label class="label" for="pw">Password</label>
     <input id="pw" name="password" type="password" autocomplete="current-password" aria-describedby="err">
     <div class="err" id="err" role="status" aria-live="polite" aria-atomic="true"></div>
+    <label class="check"><input id="stay" type="checkbox"><span>Stay signed in on this phone</span></label>
     <button class="btn" id="go" type="button">View</button>
   </section>
   <section id="app" class="hidden">
@@ -300,12 +324,20 @@ async function enter() {
   const err = $('#err'); err.style.display = 'none';
   pw = value;
   go.disabled = true; go.setAttribute('aria-busy', 'true'); go.textContent = 'Checking…';
-  try { await load(); sessionStorage.setItem('mom_pw', pw); showApp(); }
+  try { await load(); remember(); showApp(); }
   catch (e) { pw = ''; err.style.display = 'block'; err.textContent = e.message; }
   finally { go.disabled = false; go.removeAttribute('aria-busy'); go.textContent = 'View'; }
 }
+function remember() {
+  try {
+    sessionStorage.setItem('mom_pw', pw);
+    if ($('#stay').checked) localStorage.setItem('mom_pw_persist', pw);
+    else localStorage.removeItem('mom_pw_persist');
+  } catch (e) {}
+}
 function lock() {
-  sessionStorage.removeItem('mom_pw');
+  try { sessionStorage.removeItem('mom_pw'); localStorage.removeItem('mom_pw_persist'); } catch (e) {}
+  $('#stay').checked = false;
   pw = ''; data = null;
   $('#app').classList.add('hidden');
   $('#gate').classList.remove('hidden');
@@ -336,12 +368,34 @@ $('#txns').addEventListener('click', e => {
 });
 $('#d-close').addEventListener('click', () => { const d = $('#detail'); if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); });
 $('#detail').addEventListener('click', e => { if (e.target !== $('#detail')) return; const d = $('#detail'); if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); });
+let installEvent = null;
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installEvent = e;
+  if (standalone()) return;
+  $('#install').hidden = false;
+  $('#hint').hidden = true;
+});
+window.addEventListener('appinstalled', () => { installEvent = null; $('#install').hidden = true; $('#hint').hidden = true; });
+$('#install').addEventListener('click', () => {
+  if (!installEvent) return;
+  installEvent.prompt();
+  installEvent = null;
+  $('#install').hidden = true;
+});
+let hintDismissed = false;
+try { hintDismissed = localStorage.getItem('mom_install_hint') === '1'; } catch (e) {}
+if (!standalone() && !hintDismissed) $('#hint').hidden = false;
+$('#hint-x').addEventListener('click', () => { $('#hint').hidden = true; try { localStorage.setItem('mom_install_hint', '1'); } catch (e) {} });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 (async () => {
-  const saved = sessionStorage.getItem('mom_pw');
+  let saved = null;
+  try { saved = localStorage.getItem('mom_pw_persist') || sessionStorage.getItem('mom_pw'); } catch (e) {}
   if (!saved) return $('#pw').focus();
   pw = saved;
   try { await load(); showApp(); }
-  catch { sessionStorage.removeItem('mom_pw'); pw = ''; $('#pw').focus(); }
+  catch { try { sessionStorage.removeItem('mom_pw'); localStorage.removeItem('mom_pw_persist'); } catch (e) {} pw = ''; $('#pw').focus(); }
 })();
 </script>
 </body>

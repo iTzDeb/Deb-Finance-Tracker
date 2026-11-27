@@ -44,8 +44,9 @@ categorisation rules, asks an LLM for suggestions, and gives three daily views:
 ```
                         ┌───────────────────────────────┐
                         │  Vercel static (PWA)          │
-                        │  index.html · import.html     │
-                        │  manifest.json · sw.js        │
+                        │  index.html · mom.html        │
+                        │  import.html · sw.js          │
+                        │  manifest.json · mom-manifest │
                         │  localStorage (cfg, pending)  │
                         │  IndexedDB (10-day history)   │
                         └───────────────┬───────────────┘
@@ -74,12 +75,13 @@ replies through the same bot token as the digest.
 | Component | Where | What it does |
 | --- | --- | --- |
 | PWA shell | `index.html` | Pending / Month / History, settings, offline cache |
+| Family app | `mom.html`, `mom-manifest.json` | Password-gated read-only summary, installable separately |
 | Importer | `import.html` | Parses CSV/XLSX/PDF statements in the browser, stages rows, commits |
 | API | `api/exec.js` | Key-authenticated JSON/JSONP endpoint for the PWA and forwarders |
 | Cron | `api/cron.js`, `api/maintenance.js`, `api/digest.js` | Rule sync, AI suggestions, Telegram digest |
-| Telegram bot | `api/telegram.js`, `lib/bot.js` | Asks about new payees, applies trusted rules, commands, undo |
+| Telegram bot | `api/telegram.js`, `lib/bot.js`, `lib/brief.js` | Asks about new payees, answers sheet questions, applies validated actions, undo |
 | Domain logic | `lib/*.js` | Sheets client, parsers, rules, dedup, import, AI, digest, bot |
-| Gmail forwarder | `gas-forwarder/Code.gs` | The only Apps Script left: forwards Kotak emails |
+| Gmail forwarder | `gas-forwarder/Code.gs` | The only Apps Script left: forwards Kotak emails; replace the legacy project with it |
 | Storage | Google Sheets | `Transactions`, `Rules`, `Staging`, `BotQuestions`, `BotLog`, `BotState` |
 
 ---
@@ -90,8 +92,10 @@ replies through the same bot token as the digest.
 | --- | --- | --- |
 | `index.html` | ~1.3k | The PWA. Inline CSS/JS, no build step. Three tabs + bottom sheets |
 | `import.html` | ~300 | Statement importer (CSV, Excel, PDF), same design language |
-| `sw.js` | 30 | Service worker: precache shell, network-first navigations |
-| `manifest.json` | 30 | PWA manifest (`id`, `scope`, icons) |
+| `sw.js` | 35 | Service worker: precache shell + family view, network-first navigations |
+| `manifest.json` | 30 | Owner-app PWA manifest (`id`, `scope`, icons) |
+| `mom.html` | ~400 | Password-gated family view, installable as its own app |
+| `mom-manifest.json` | 30 | Family-app manifest (`id`/`start_url` = `mom.html`) |
 | `api/exec.js` | ~110 | HTTP entrypoint: CORS, key auth, body normalisation, JSONP |
 | `api/cron.js` | ~70 | Cron handler factory + job table |
 | `api/maintenance.js` | 3 | `/api/maintenance` → `sync` then `suggest` |
@@ -106,13 +110,18 @@ replies through the same bot token as the digest.
 | `lib/import.js` | ~200 | Staging, 3-pass dedup, commit/cancel |
 | `lib/sync.js` | ~35 | Re-apply rules to open rows |
 | `lib/ai.js` | ~85 | Suggestion prompting/validation (via `llm.js`) |
-| `lib/llm.js` | ~60 | Shared LLM adapter: DeepSeek primary, Gemini fallback |
+| `lib/llm.js` | ~110 | Shared LLM adapter: DeepSeek primary, Gemini fallback; chat messages + JSON mode |
+| `lib/brief.js` | ~340 | Deterministic sheet brief for the model + read-only report/aggregate formatting |
 | `lib/telegram.js` | ~80 | Bot API client: send/edit/answer/setWebhook |
-| `lib/bot.js` | ~700 | Questions, rules/undo, commands, LLM intents, webhook setup |
+| `lib/bot.js` | ~1.4k | Questions, rules/undo, commands, grounded conversation, webhook setup |
+| `lib/notify.js` | ~40 | One-way Telegram notice helper (deploy notifications) |
 | `lib/digest.js` | ~30 | Telegram monthly summary |
 | `lib/dispatch.js` | ~45 | Action table shared by HTTP and cron |
+| `scripts/notify-owner.mjs` | ~30 | CLI: text the owner through the dedicated agent bot (env token) |
+| `gas-forwarder/Code.gs` | ~390 | The only Apps Script: Kotak email → `/api/exec?action=ingest` |
+| `gas-forwarder/README.md` | ~70 | Replacement guide for the legacy Apps Script project |
 | `lib/util.js` | ~135 | Dates, keys, totals, request params, secret compare |
-| `test/*.test.mjs` | — | Node test runner; includes a VM test for `import.html` |
+| `test/*.test.mjs` | — | Node test runner (130 tests); includes VM tests for `import.html` and `gas-forwarder/Code.gs` |
 | `.github/workflows/test.yml` | — | CI: Node 26, `npm ci`, `npm test` |
 
 ---
@@ -332,11 +341,28 @@ Kotak/BOI alerts are guarded so they are never labelled SBI or BOI by mistake.
     `Message` — a literal sends no SMS and logs nothing).
 - Or put `?key=…&action=ingest` in the URL and post the raw SMS as the body.
 
-**Gmail forwarder**
+**Gmail forwarder (the only Apps Script left)**
 
-`gas-forwarder/Code.gs` polls unread Kotak alert emails hourly and POSTs
-`{ key, action: "ingest", messages: [{ subject, body }] }`. Re-sending is safe
-because ingest dedups by ref.
+`gas-forwarder/Code.gs` polls Gmail for new Kotak alert emails and POSTs
+`{ key, action: "ingest", messages: [{ subject, body }] }` to `/api/exec`.
+Re-sending is safe because ingest dedups by ref. It forwards at most 20 messages
+per run in batches of 10, and marks a message read + labels it only after the
+backend answers HTTP 200 with `{"ok":true}` — a failed run retries next time.
+
+Configuration lives in Apps Script **Project Settings → Script properties**:
+`FINANCE_APP_KEY` (required), `FINANCE_WEB_APP_URL` (default
+`https://deb-finance.vercel.app/api/exec`), `FINANCE_GMAIL_QUERY`,
+`FINANCE_POLL_MINUTES` (5/10/15/30, default 10) and `FINANCE_LABEL`
+(default `FinanceForwarded`). Run `cleanupLegacy()` once, then `setup()`; see
+`gas-forwarder/README.md`.
+
+The legacy project must be replaced, not left beside the new backend: its
+`sendDigest` trigger posts "Finance digest … Open AppSheet." into the same
+Telegram chat at 09:00 and 19:00 (that is the source of the "weird bot
+messages"), and `ingestGmail`/`syncRows` keep writing the old 19-column schema.
+`cleanupLegacy()` deletes every old trigger and the old `SMS_KEY`/`TG_*`/
+`GEMINI_*`/`DEEPSEEK_*` properties; `repairTelegram()` can repoint a stale
+webhook at Vercel. See `gas-forwarder/README.md`.
 
 ---
 
@@ -430,8 +456,10 @@ The importer also refuses a transaction date that cannot be parsed or an amount
 ## Telegram bot
 
 A conversational assistant on the same bot as the digest. It asks about new
-payees, turns a confirmed reply into a **trusted rule** (with `/undo`), and
-answers date-scoped commands.
+payees, turns a confirmed reply into a **trusted rule** (with `/undo`), answers
+questions about the sheet, and carries out plain-English changes after an
+Apply/Cancel preview. **It only talks about the transaction sheet** — off-topic
+questions get a short scope reply.
 
 **When it speaks**
 
@@ -453,19 +481,36 @@ answers date-scoped commands.
 - `Ignore` silences that payee for 7 days.
 - `Forget` marks the payee's open rows `FORGOTTEN` (out of Pending and totals,
   still in the sheet); `/undo` restores them.
-- Free text: reply to the question (or just send it) — the LLM maps it to a
-  validated action and shows an Apply/Cancel confirmation. Amounts such as
-  ₹40/₹53/₹65 are the same payee; rules are never amount-specific.
+- Free text: reply to the question (or just send it). The LLM sees the recent
+  owner **and** bot turns, a deterministic snapshot of the sheet, and any
+  pending clarification; it returns a natural reply plus an optional typed
+  action list. Read-only questions are answered immediately; changes show an
+  Apply/Cancel preview. Amounts such as ₹40/₹53/₹65 are the same payee; rules
+  are never amount-specific.
+
+**The conversational layer**
+
+- `lib/brief.js` builds a small snapshot on every message: monthly totals
+  (internal transfers excluded), this/last month categories and payees, open
+  rows, the latest 12 transactions, and rows matching the owner's words/amounts.
+  The model quotes those numbers instead of calculating them.
+- For a quantitative question the model returns a `report` action (metric
+  `spend|income|net|count`, group by `category|payee|month|transaction|none`,
+  a period, optional category/payee/amount/ref filter, limit). The server
+  computes and formats the exact total; the model never emits a number.
+- Free-form answers are grounded in the same snapshot, with a system prompt
+  that forbids inventing transactions and refuses off-topic requests.
+- Memory: the last 8 turns (owner + bot) are stored in `BotState` under
+  `conv:<chat>`; pending clarifications are also passed back in, so follow-ups
+  ("no, personal not business", "and last month?", "which ones?") resolve.
+- The reply is plain text (Telegram HTML-escaped), 1–4 sentences, in the
+  owner's English/Hinglish mix.
 
 **Commands**
 
 | Command | Does |
 | --- | --- |
 | `/help` | command list |
-
-The bot registers these with Telegram's `setMyCommands` and sets the menu
-button to *commands*, so the blue **Menu** button lists them. Re-run
-`?action=botSetup` after changing the list.
 | `/pending` | open count + top 5 payees |
 | `/ask [period]` | send questions now |
 | `/summary [period]` | business result, received, personal, internal, open |
@@ -479,6 +524,10 @@ button to *commands*, so the blue **Menu** button lists them. Re-run
 Periods: `2026-11`, `2026`, `2026-10-01..2026-11-12`, `today`,
 `yesterday`, `this month`, `last month`, `last 30 days` (default: the
 current month).
+
+The bot registers these with Telegram's `setMyCommands` and sets the menu
+button to *commands*, so the blue **Menu** button lists them. Re-run
+`?action=botSetup` after changing the list.
 
 **Rule application and undo**
 
@@ -502,24 +551,38 @@ sends a hello message. The webhook secret is derived from `APP_KEY`
 `APP_KEY` requires re-running `botSetup`. `TG_TOKEN`/`TG_CHAT` are the same as
 the digest. The endpoint only acts on `TG_CHAT` and dedupes `update_id`.
 
-**AI** — DeepSeek is primary, Gemini the fallback (the free tier is rate
-limited). The model only proposes an action; buckets and categories are
-validated server-side, and nothing is written until Apply.
+**AI** — DeepSeek is primary (`deepseek-chat`, JSON mode), Gemini the fallback
+(the free tier is rate limited). The model only proposes; every action is
+validated server-side, ambiguous payees are matched against the sheet, and
+nothing is written until Apply. `npm run eval:bot` (with `DEEPSEEK_KEY` set)
+runs the manual fixture set in `scripts/eval-bot.mjs`.
 
-**Limits** — one question per payee per 7 days, 2 per ingest, 3 for imports,
-10 per `/ask`; a fresh `/ask` is the override. In a group, free-text replies
-need privacy mode off or a reply to the bot's message.
+**Limits / cost** — one question per payee per 7 days, 2 per ingest, 3 for
+imports, 10 per `/ask`; a fresh `/ask` is the override. Each free-text message
+is one LLM call with ~2–3k tokens of sheet snapshot; buttons and commands are
+deterministic and free. In a group, free-text replies need privacy mode off or
+a reply to the bot's message.
 
 ---
 
 ## Family view
 
-A password-gated, read-only monthly summary at `/mom.html`: only incoming,
-outgoing, business income, business expense and personal expense — no
-transactions, statuses or categories. Set `MOM_PASSWORD` in Vercel, share the
-URL, and she enters the password once (kept for the browser session). It shows
-monthly totals plus that month's transaction list. Rows flagged **Hidden**
-never appear there; they still count in your own totals.
+A password-gated, read-only monthly summary at `/mom.html` (also reachable at
+**`/mom`** through a `vercel.json` rewrite). It shows the month's net, the five
+summary rows, a searchable transaction list, a tap-to-detail sheet and the last
+12 months. Set `MOM_PASSWORD` in Vercel, share the link, and enter the password
+once — the page falls back to `sessionStorage` and offers an opt-in
+**Stay signed in on this phone** checkbox (`localStorage`). **Lock** clears
+both. Rows flagged **Hidden** or `FORGOTTEN` never appear there; hidden rows
+still count in the owner's totals.
+
+**Installable family app** — `mom.html` links its own `mom-manifest.json`
+(id/start_url = `mom.html`, name *Family Finance*, standalone, dark/light theme
+colours, 192/512/maskable icons), registers the root `sw.js`, and has an
+**Install app** button wired to `beforeinstallprompt`. On Android Chrome:
+open `/mom`, enter the password, tap *Install app* (or Chrome ⋮ → *Install
+app*), and the home-screen icon opens the family view directly. The service
+worker precaches the family shell; `Lock` remains available inside the app.
 
 ## Background jobs (cron)
 
@@ -577,9 +640,12 @@ and opens Settings when no key is stored.
   shown while offline or until the refresh lands).
 - `IndexedDB` (`fin-cache`) — a rolling **10-day** history window, refreshed
   from `snapshot`; older ranges are paged live from `history` (40 at a time).
-- Service worker (`sw.js`, cache `finance-v20`) — precaches the shell; **network-
-  first navigations** so a deploy is picked up without a manual cache bump;
-  data requests are never cached (`vercel.app`, Google, `callback=` are skipped).
+- Service worker (`sw.js`, cache `finance-v31`) — precaches the shell, the
+  family view and both manifests; **network-first navigations** so a deploy is
+  picked up without a manual cache bump; data requests are never cached
+  (`/api/`, Google, `callback=` are skipped).
+- **Family app** — `mom-manifest.json` + the `beforeinstallprompt` button make
+  `mom.html` installable as *Family Finance*, separate from the owner app.
 - **Import** links to `import.html`; the importer is a separate page.
 
 Accessibility: skip link, `aria-live` status, focus-trapped bottom sheets with
@@ -623,9 +689,26 @@ inert background, `aria-pressed` toggles, reduced-motion support, dark mode,
 ### Vercel (frontend)
 
 Vercel serves the repository root as static files — no build step. `index.html`,
-`import.html`, `manifest.json`, `sw.js` and the icons are served from
-`https://<project>.vercel.app/`; the API functions live under `/api` on the same
-origin. GitHub Pages is not used.
+`mom.html`, `import.html`, `manifest.json`, `mom-manifest.json`, `sw.js` and the
+icons are served from `https://<project>.vercel.app/`; the API functions live
+under `/api` on the same origin. `/mom` rewrites to `/mom.html`. GitHub Pages is
+not used.
+
+### Agent → owner Telegram
+
+A dedicated agent bot (`@debdeepseekbot`) lets this workspace text the owner
+without touching the finance bot's chat. The token lives only in the agent's
+environment — never in this repo or Vercel:
+
+```bash
+OWNER_BOT_TOKEN=... OWNER_CHAT_ID=... npm run notify -- "work finished: ..."
+printf 'multi-line text' | OWNER_BOT_TOKEN=... OWNER_CHAT_ID=... npm run notify
+```
+
+`lib/notify.js` validates/caps the text and posts to the Telegram Bot API; the
+CLI never prints the token. `TG_TOKEN`/`TG_CHAT` are accepted as a fallback so
+the same helper can send through the finance bot later. A future
+`/api/exec?action=notify` action can reuse the helper.
 
 ### CI
 
@@ -653,6 +736,15 @@ dispatch): Node 26, `npm ci`, `npm test`.
   `X-Telegram-Bot-Api-Secret-Token` (derived from `APP_KEY` unless
   `TG_WEBHOOK_SECRET` is set) and only acts on `TG_CHAT`; `update_id` is
   deduped so a Telegram retry cannot double-apply a rule.
+- **Agent bot** — `@debdeepseekbot` is a separate bot used only for
+  agent-to-owner notices. Its token and `OWNER_CHAT_ID` live in the agent's
+  environment (`OWNER_BOT_TOKEN`), never in this repo or Vercel. The finance
+  bot token cannot be used to impersonate it.
+- **Apps Script key** — `FINANCE_APP_KEY` lives in Script Properties, not in
+  code. `cleanupLegacy()` removes the legacy `TG_TOKEN`/`GEMINI_KEY`/
+  `DEEPSEEK_KEY` copies from the old project.
+- **Family password** — optional `localStorage` persistence is opt-in and
+  cleared by Lock; the password is sent only in the `mom` request body.
 
 ---
 
@@ -664,7 +756,7 @@ npm test        # node --test, discovers test/*.test.mjs
 ```
 
 - Node: `engines: 26.x`, `.nvmrc` = 26; the suite also passes on Node 22.
-- Tests (46):
+- Tests (130):
   - `test/util-parse.test.mjs` — amounts, dates (incl. 4-digit years), keys,
     totals, request-param merging, secret compare, SMS parsers (real BOI alert,
     Kotak credit with forwarding metadata, SBI 2175);
@@ -673,9 +765,18 @@ npm test        # node --test, discovers test/*.test.mjs
     in-batch duplicates;
   - `test/import-html.test.mjs` — loads the inline importer from `import.html`
     in a VM and checks BOI/Kotak dates, directions, payees and refs;
+  - `test/actions.test.mjs` — action schema, planner, report action, pending merge;
+  - `test/bot.test.mjs` — commands, periods, payee matching, chat prompt scope;
+  - `test/brief.test.mjs` — sheet snapshot totals, matches, report maths;
+  - `test/llm.test.mjs` — chat payload, JSON mode, provider failure;
+  - `test/notify.test.mjs` — one-way Telegram notice validation/send;
+  - `test/mom-pwa.test.mjs` — family manifest, install wiring, SW, `/mom` rewrite;
+  - `test/gas-forwarder.test.mjs` — the shipped `Code.gs` in a GAS-global VM
+    (payload, success/failure, label skip, triggers, cleanup);
   - `test/dispatch.test.mjs` — action table.
 - Sheets/AI/Telegram paths need real credentials; they are exercised against
-  the deployed environment.
+  the deployed environment. `npm run eval:bot` runs the manual live LLM fixtures
+  when `DEEPSEEK_KEY` is set.
 
 ---
 
@@ -697,21 +798,27 @@ npm test        # node --test, discovers test/*.test.mjs
 | "Setup required" | No key in `localStorage`; open Settings, paste URL + `APP_KEY` |
 | `unauthorized` | Key rotated or wrong; update Settings, the Shortcut and the GAS forwarder |
 | Shortcut "ran" but nothing logged | Body `sms` is the literal text `Message` instead of the message variable; or the key is in the body but the URL is wrong |
-| Import dates show **2020** | Old cached importer; hard-refresh the app (Cmd/Ctrl+Shift+R) so `sw.js` v20/network-first takes over |
+| Import dates show **2020** | Old cached importer; hard-refresh the app (Cmd/Ctrl+Shift+R) so `sw.js` network-first takes over |
 | Duplicate rows after import | Review rows with a `CHECK:` note; the 3-pass dedup skips exact matches, CHECK flags the ambiguous ones |
 | Re-importing is safe | Yes: ref and payee/amount/date passes skip existing rows |
 | Import fails mid-way | `importCancel` clears the batch; Staging holds only a batch id, re-import after fixing |
 | Cron returns 401 | `CRON_SECRET` missing/mismatched; Vercel sends it as a Bearer token automatically |
 | Cron returns 500 | Check function logs; AI jobs degrade gracefully if the AI key is missing |
-| Stale UI after a deploy | Hard-refresh once; navigations are network-first, but the open page stays as loaded |
+| Stale UI after a deploy | Hard-refresh once; navigations are network-first, but the open page stays as loaded (`sw.js` v31) |
 | `Could not load the default credentials` | `GOOGLE_SERVICE_ACCOUNT` missing/invalid, or the sheet is not shared with the service account |
 | Sheet rows past 999 invisible | Fixed: reads use whole columns, not `A1:S1000` |
+| Weird "Finance digest … Open AppSheet." bot messages | The legacy Apps Script is still running its 09:00/19:00 `sendDigest` trigger. Replace the project with `gas-forwarder/Code.gs`, run `cleanupLegacy()` then `setup()` |
+| Old GAS rows/labels still changing the sheet | Legacy `syncRows`/`ingestGmail` triggers survive. Run `cleanupLegacy()`; **Triggers** must show only `forwardNewMail` |
 | Bot silent | `botSetup` not run, wrong `TG_CHAT`, or the webhook secret changed; re-run the setup call and check `getWebhookInfo` |
+| Bot answers as if it cannot see the sheet | The brief is built per message; check the deployed commit and Vercel function logs. A rate-limited/failed LLM shows "AI is unavailable right now" |
+| Install app button missing | Page must be HTTPS, manifest must load, and the SW must be active. Hard-refresh; Chrome shows the prompt only when it considers the app installable |
+| Family view asks for the password every time | Tick **Stay signed in on this phone** on the gate; `Lock` clears it |
 | Bot asks nothing | `/pause`, the 7-day `asked:` window, an open question for that payee, or a trusted rule already exists; use `/ask` |
 | `/undo` does nothing | only applied bot rule actions are undoable, one at a time |
 
 **Rotating `APP_KEY`**: update Vercel → update the PWA Settings → update the iOS
-Shortcut JSON → update `gas-forwarder/Code.gs` (script properties).
+Shortcut JSON → update `FINANCE_APP_KEY` in Apps Script → re-run `botSetup`
+(the webhook secret is derived from `APP_KEY`).
 **Rotating `CRON_SECRET`**: update Vercel only; Vercel Cron picks it up
 automatically.
 
@@ -735,11 +842,20 @@ automatically.
   single-user tool, but a header-based scheme would be stronger.
 - **Forgotten rows stay in the sheet** with no category; they are excluded from
   Month/History totals but appear in History's `Forgotten` filter.
-- **Bot cost** — each free-text message is one LLM call (DeepSeek); buttons and
-  commands are deterministic and free.
-- **Conversation memory** — the last 6 owner messages are kept in
-  `BotState` under `conv:<chat>` so corrections survive; this is not a full
-  transcript.
+- **Bot cost / latency** — each free-text message is one LLM call (DeepSeek)
+  with a ~2–4 KB sheet snapshot; buttons and commands are deterministic and
+  free. A reply usually takes a few seconds (LLM + a few Sheets reads).
+- **Conversation memory** — the last 8 owner+bot turns are kept in `BotState`
+  under `conv:<chat>` so corrections and follow-ups survive; this is not a full
+  transcript, and it is capped/truncated (400 chars per turn).
+- **Bot is grounded, not omniscient** — it answers from the snapshot + reports;
+  a question far outside the included window returns "I could not find that"
+  rather than guessing. It refuses non-finance topics by design.
+- **Legacy GAS removal is manual** — the new forwarder stops the weird digest
+  only after the owner replaces the Apps Script project and runs
+  `cleanupLegacy()`; the repo cannot reach Apps Script. Gmail labels are
+  thread-level, so a new alert inside an already-labelled thread is skipped
+  (Kotak alerts arrive as fresh threads).
 - **Group privacy mode** — in a group, free text may not reach the bot unless
   privacy mode is disabled or you reply to its message.
 
