@@ -6,7 +6,7 @@ Read this first next session; then only the files the task touches.
 
 - App: **https://deb-finance.vercel.app/** — Vercel is the only host; GitHub Pages is disabled.
 - Family view: **https://deb-finance.vercel.app/mom** (rewrite to `mom.html`); password is the Vercel `MOM_PASSWORD`.
-- Latest deploy: the `main` commit that added this handoff. Check Vercel → Deployments → commit `github/main` is **READY** before trusting the live URL.
+- Latest deploy: `4c038c9` on `main` (README/TECHNICAL/HANDOFF/docs commit follows). Vercel is **READY**, GitHub Actions `tests` is green, and the live `/mom` serves the same bytes as the repo (`mom.html` sha256 `702d19ca…`, `mom-manifest.json` sha256 `ea2698df…`).
 - Sheet id is in Vercel env `SPREADSHEET_ID` (title *Expense Tracker 2026*).
 - Agent bot: **@debdeepseekbot** — separate from the finance bot, used only for agent → owner texts. Token/chat live in the agent environment (`OWNER_BOT_TOKEN`, `OWNER_CHAT_ID`), never in the repo. The token was shared in chat on 27 Nov; rotate it.
 
@@ -50,8 +50,8 @@ Read this first next session; then only the files the task touches.
 
 ## Verified / not verified
 
-- **Verified:** `npm test` 130/130; Playwright installability checks; GAS script executed in a VM with mocked Gmail/Script/UrlFetch; local `/mom.html` loads and SW registers; no page JS errors.
-- **Not verified yet:** real Android install/standalone launch on mom's phone; live Vercel `/mom` rewrite and deployment commit; live conversational answers (needs `DEEPSEEK_KEY` or Telegram testing); real GAS run (needs Apps Script editor).
+- **Verified:** `npm test` 130/130; GitHub Actions `tests` on `4c038c9` success; Vercel deployment `dpl_GEpyVmVwFKvSRHNMwYxRW8twsnCq` READY; live `https://deb-finance.vercel.app/mom` 200 with the same `mom.html`/`mom-manifest.json` hashes as the repo, manifest 0 errors, service worker active at `/`; Playwright installability check reports only the incognito-only restriction (expected in a test context); GAS script executed in a VM with mocked Gmail/Script/UrlFetch.
+- **Not verified yet:** real Android install/standalone launch on mom's phone; live conversational answers (needs `DEEPSEEK_KEY` or Telegram testing); real GAS run (needs Apps Script editor); installability on a non-incognito Chrome profile.
 - **Risk:** if the old GAS project is not replaced, weird digest messages and old-schema row writes continue — the only remaining blocker for the user's stated complaint.
 
 ## Open / next
