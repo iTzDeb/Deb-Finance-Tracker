@@ -26,5 +26,70 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "description": "Private finance tracker: pending payments, monthly summary and transaction history.",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "shortcuts": [
+    {
+      "name": "Pending",
+      "short_name": "Pending",
+      "description": "Payments waiting for review",
+      "url": "./?tab=pending",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "This month",
+      "short_name": "Month",
+      "description": "Money in, money out and what is left",
+      "url": "./?tab=month",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "short_name": "History",
+      "description": "Search past transactions",
+      "url": "./?tab=history",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Import statement",
+      "short_name": "Import",
+      "description": "Import a bank or wallet statement",
+      "url": "./import.html",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

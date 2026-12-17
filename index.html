@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Finance">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f2e9">
@@ -11,7 +13,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="icon-180.png?v=7">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=7">
 <link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
 <title>Deb Finance // Core</title>
@@ -620,7 +622,8 @@ function categoryIcon(item) {
 const cfg = () => { const saved = JSON.parse(localStorage.getItem('fin_cfg') || '{}'); return { ...saved, url: saved.url || DEFAULT_WEB_APP_URL }; };
 
 let items = [];
-let state = { tab: 'pending', filter: 'all', query: '', pendingView: 'rows', month: ymd(new Date()), historyFilter: 'all', historyQuery: '', historyPeriod: null };
+const initialTab = ['pending', 'month', 'history'].includes(new URLSearchParams(location.search).get('tab')) ? new URLSearchParams(location.search).get('tab') : 'pending';
+let state = { tab: initialTab, filter: 'all', query: '', pendingView: 'rows', month: ymd(new Date()), historyFilter: 'all', historyQuery: '', historyPeriod: null };
 let ctx = null;
 let pendingVisibleCount = 40;
 
@@ -1895,8 +1898,12 @@ applyTheme(document.documentElement.classList.contains('theme-cyber') ? 'cyber' 
 
 // ---------- Start ----------
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+for (const tab of ['pending', 'month', 'history']) {
+  const btn = document.querySelector(`[data-tab="${tab}"]`);
+  if (btn) { btn.classList.toggle('on', state.tab === tab); btn.setAttribute('aria-pressed', String(state.tab === tab)); }
+}
 if (!cfg().key) { setStatus('Setup required'); openSettings(); }
-else { loadPending(); refreshHistorySnapshot(); }
+else refresh();
 </script>
 </body>
 </html>
