@@ -17,6 +17,7 @@ and what is left — without a spreadsheet full of tabs.
 | **Three calm views** | Pending, Month and History — each with a single job. |
 | **Duplicate protection** | Reference, date and amount matching stops the same payment landing twice. |
 | **Conversational Telegram assistant** | Text it like a person — "how much did I spend on chai last month?", "who did I pay the most this month?", or "all the ₹13 ones are cigarettes". Answers are grounded in your sheet (no invented numbers), follow-ups remember the conversation, changes are previewed, and every change undoes in one tap. It only talks about your transactions. |
+| **Health alerts** | Capture, cron, sheet and webhook freshness are checked automatically; Telegram only messages you when something breaks (and when it recovers). Send `/health` anytime. |
 | **Shareable summary** | A password-protected, read-only page for the people who need the headline, not the keyboard. |
 | **Installable family app** | Mom opens **https://deb-finance.vercel.app/mom** once in Chrome, taps *Install app*, and gets a home-screen icon that opens the family view directly. Optional *Stay signed in on this phone*. |
 | **Offline-ready PWA** | Install both pages on a phone; the shell opens instantly. |
@@ -91,6 +92,10 @@ validates every change.
 - The Telegram webhook is secret-protected and only the configured chat is allowed.
 - No third-party analytics.
 - Your transactions live in your own Google Sheet.
+
+## For AI agents
+
+Standing rules, the hybrid Q&A flag and its revert playbook, and the owner's habits/context live in **[AGENTS.md](AGENTS.md)** and **[OWNER-CONTEXT.md](OWNER-CONTEXT.md)** — vendor-neutral, so any assistant can pick this project up. — Muse, 18 Dec 2026
 
 ## Technical guide
 

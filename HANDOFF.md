@@ -1,5 +1,38 @@
-# Handoff — 27 Nov 2026
+# Handoff — 18 Dec 2026 (latest first)
 
+## What changed 18 Dec 2026 — Muse
+
+- **Security headers** (`vercel.json`): strict self-only CSP,
+  frame-ancestors none, nosniff, no-referrer, Permissions-Policy, HSTS;
+  `Cache-Control: no-store` on `/api/*`. Pages load no external resources.
+- **PWA polish** (owner app only; family view untouched): manifest
+  shortcuts Pending/Month/History/Import, `?tab=` deep-linking in
+  `index.html`, mobile-web-app-capable, sized apple-touch-icon,
+  service worker cache `finance-v32`.
+- **Health checks** (`lib/health.js`): heartbeats in `BotState` from
+  ingest + maintenance/digest cron; failure-only Telegram alerts
+  (state-change only, no pending count); `/health` bot command.
+  Thresholds: cron 36h, ingest 72h.
+- **Hybrid flag**: bot free-text Q&A off by default
+  (`BOT_QA_ENABLED`, `lib/config.js`); confirmations/commands/digest/
+  health unchanged; replies to pending questions still work.
+  Revert = set `BOT_QA_ENABLED=true` in Vercel + redeploy. Full
+  instructions in `AGENTS.md`.
+- **Docs**: new `AGENTS.md` (standing rules + revert/rollback playbook,
+  vendor-neutral) and `OWNER-CONTEXT.md` (living habits/context record;
+  update after every project conversation, signed/dated).
+- **Workflow confirmed by owner**: always `main`, tests before push,
+  verify Vercel production READY + live site after push, docs updated
+  and signed with every change. No budgets, no web-push, no sheet-copy
+  backups, no binding dependency on any one AI vendor.
+- **Still open**: repo visibility public → private (owner, GitHub
+  settings); rotate password/token shared in chat; confirm Apps Script
+  forwarder replacement status (see 27 Nov section); Telegram UX pass
+  phased next (quiet hours → digest → batched card).
+
+— Muse, 18 Dec 2026
+
+---
 Read this first next session; then only the files the task touches.
 
 ## Live
