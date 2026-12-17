@@ -85,6 +85,18 @@ maintenance-cron suggestions and the `/suggest` command. Set it to
 `false` only to stop all suggestion LLM spend. Split-flag design:
 Q&A off, suggestions on.
 
+Automatic Telegram question texts are off by default
+(`BOT_ASK_ENABLED`, 18 Dec 2026): no instant ingest ping, morning
+button questions or import questions. Manual `/ask` always works;
+health/security alerts and the digest are separate. To restore the
+Telegram workflow and disconnect any assistant enrichment layer, set
+`BOT_ASK_ENABLED=true` and redeploy.
+
+Implementation gate (owner rule): strategise/discuss first; never write
+or push code, or trigger approval requests, until the owner gives an
+explicit "Go ahead" for that specific feature. Choosing a direction
+is not a go-ahead.
+
 To re-enable hybrid mode later, set `BOT_QA_ENABLED=false` (or delete
 the variable) and redeploy. Leave `AI_SUGGEST_ENABLED` unset/on unless
 the owner explicitly wants suggestion spend stopped. Nothing else changes: rules, `BotState`,

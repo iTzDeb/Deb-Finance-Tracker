@@ -26,6 +26,11 @@
 - **Cron retimed 18 Dec 2026**: maintenance 07:00 IST (`30 1 * * *` UTC,
   was 03:00 IST) so suggestions are fresh; digest stays 09:00 IST.
   Assistant enrichment check runs between them. — Muse
+- **Telegram question texts off** (`BOT_ASK_ENABLED`, default off):
+  no instant ingest ping/morning/import questions; manual `/ask`,
+  digest and health alerts unchanged. Assistant enriched batch is
+  the morning review. Owner rule: explicit "Go ahead" before any
+  implementation. — Muse, 18 Dec 2026
 - **Docs**: new `AGENTS.md` (standing rules + revert/rollback playbook,
   vendor-neutral) and `OWNER-CONTEXT.md` (living habits/context record;
   update after every project conversation, signed/dated).

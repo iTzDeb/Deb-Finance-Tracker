@@ -23,3 +23,11 @@ test('background AI suggestions are gated by AI_SUGGEST_ENABLED', () => {
   assert.match(ai, /if \(!AI_SUGGEST_ENABLED\) return \{ suggested: 0/);
   assert.match(bot, /if \(!AI_SUGGEST_ENABLED\)/);
 });
+
+test('automatic telegram questions off by default, manual /ask preserved', () => {
+  const bot = readFileSync(new URL('../lib/bot.js', import.meta.url), 'utf8');
+  const cfg = readFileSync(new URL('../lib/config.js', import.meta.url), 'utf8');
+  assert.match(cfg, /BOT_ASK_ENABLED = envFlag/);
+  assert.match(bot, /if \(!BOT_ASK_ENABLED && !options\.manual\)/);
+  assert.match(bot, /manual: true/);
+});

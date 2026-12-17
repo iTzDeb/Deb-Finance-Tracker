@@ -59,6 +59,10 @@ anyone can read it.)
   by payee, flag duplicates/internal transfers/anomalies, add a plain
   reason and a trust-rule recommendation — then present for approval.
   Approval writes back to the Sheet/rules; nothing auto-confirms.
+- No automatic Telegram question texts (instant ping/morning/import);
+  manual `/ask` only. Telegram reserved for health/security + digest.
+  Owner does not update instant pings religiously.
+- Implementation gate: explicit "Go ahead" per feature before coding.
 - Dislikes the current Telegram setup feel (details TBD — asked
   18 Dec 2026 whether it's message volume, two bots, answer quality or
   clunky commands; update this line when answered). Planned UX pass,
