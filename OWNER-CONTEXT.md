@@ -51,6 +51,9 @@ anyone can read it.)
 - Split flags: chat Q&A off, categorisation suggestions ON (essential,
   bounded once-per-row; `AI_SUGGEST_ENABLED=false` opts out). Background
   AI spend must always be bounded and visible, never open-ended.
+- Schedule: maintenance/suggestions 07:00 IST, assistant enrichment
+  after it, digest/briefing 09:00 IST. Owner disliked 03:00 IST timing
+  (suggestions felt a day stale).
 - Suggestion enrichment: when presenting AI suggestions, the assistant
   should process them again first — check against rules/history, group
   by payee, flag duplicates/internal transfers/anomalies, add a plain
