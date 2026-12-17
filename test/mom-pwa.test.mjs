@@ -99,7 +99,7 @@ test('mom-manifest.json declares the three required icon purposes', () => {
 });
 
 test('sw.js bumps the cache and precaches the family view', () => {
-  assert.match(sw, /const CACHE = 'finance-v31';/);
+  assert.match(sw, /const CACHE = 'finance-v32';/);
   for (const path of ['./mom.html', './mom-manifest.json']) {
     assert.ok(sw.includes("'" + path + "'"), path + ' missing from precache');
   }
@@ -115,7 +115,7 @@ test('sw.js bumps the cache and precaches the family view', () => {
 test('vercel.json adds the /mom rewrite without dropping functions or crons', () => {
   assert.deepEqual(vercel.functions, { 'api/*.js': { maxDuration: 60 } });
   assert.deepEqual(vercel.crons, [
-    { path: '/api/maintenance', schedule: '30 21 * * *' },
+    { path: '/api/maintenance', schedule: '30 1 * * *' },
     { path: '/api/digest', schedule: '30 3 * * *' }
   ]);
   assert.deepEqual(vercel.rewrites, [{ source: '/mom', destination: '/mom.html' }]);
