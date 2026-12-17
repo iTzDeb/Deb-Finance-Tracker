@@ -8,6 +8,7 @@
 import { dispatch, EXEC_ACTIONS } from '../lib/dispatch.js';
 import { safeCallback, sameSecret, readRequestParams } from '../lib/util.js';
 import { APP_KEY } from '../lib/config.js';
+import { recordHeartbeat } from '../lib/health.js';
 
 const CORS = {
   'access-control-allow-origin': '*',
@@ -68,6 +69,7 @@ export default async function handler(req, res) {
   try {
     const data = await dispatch(action, params);
     if (action === 'ingest') console.log('[ingest]', JSON.stringify(data));
+    if (action === 'ingest') recordHeartbeat('ingest').catch(() => {});
     return respond({ ok: true, ...data });
   } catch (err) {
     return respond({ ok: false, error: err.message || 'failed' });

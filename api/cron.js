@@ -14,21 +14,31 @@ import { sendDigest } from '../lib/digest.js';
 import { CRON_SECRET } from '../lib/config.js';
 import { sameSecret } from '../lib/util.js';
 import { askPending } from '../lib/bot.js';
+import { recordHeartbeat, runHealthCheck } from '../lib/health.js';
 
 // One daily job for Hobby plans: re-apply rules, then fill AI suggestions.
 // A missing AI key must not fail the rule sync.
 async function maintenance() {
   const sync = await syncRows();
+  await recordHeartbeat('maintenance').catch(() => {});
   let suggest;
   try { suggest = await suggestOpenRows(); }
   catch (err) { suggest = { error: err.message }; }
   let ask = { asked: 0 };
   try { ask = await askPending({ limit: 3 }); }
   catch (err) { ask = { error: err.message }; }
-  return { sync, suggest, ask };
+  // Failure-only Telegram alert if capture/cron/sheet/webhook look stale.
+  const health = await runHealthCheck({ alert: true }).catch(err => ({ ok: false, error: err.message }));
+  return { sync, suggest, ask, health: { ok: health.ok, alerted: !!health.alerted } };
 }
 
-const JOBS = { sync: syncRows, suggest: suggestOpenRows, digest: sendDigest, maintenance };
+async function digest() {
+  const out = await sendDigest();
+  await recordHeartbeat('digest').catch(() => {});
+  return out;
+}
+
+const JOBS = { sync: syncRows, suggest: suggestOpenRows, digest, maintenance };
 
 function send(res, body, status = 200) {
   res.statusCode = status;
