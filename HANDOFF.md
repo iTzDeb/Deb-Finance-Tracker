@@ -18,6 +18,11 @@
   health unchanged; replies to pending questions still work.
   Revert = set `BOT_QA_ENABLED=true` in Vercel + redeploy. Full
   instructions in `AGENTS.md`.
+- **Split flags**: Q&A off (`BOT_QA_ENABLED`), categorisation
+  suggestions ON by default (`AI_SUGGEST_ENABLED`, opt-out with
+  `=false`) — essential bounded job, once per open row. An assistant
+  may enrich suggestions before presenting them (see OWNER-CONTEXT).
+  — Muse, 18 Dec 2026
 - **Docs**: new `AGENTS.md` (standing rules + revert/rollback playbook,
   vendor-neutral) and `OWNER-CONTEXT.md` (living habits/context record;
   update after every project conversation, signed/dated).

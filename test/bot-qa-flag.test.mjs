@@ -16,3 +16,10 @@ test('free-text gate never blocks replies to pending questions', () => {
   const bot = readFileSync(new URL('../lib/bot.js', import.meta.url), 'utf8');
   assert.match(bot, /if \(!BOT_QA_ENABLED && !question\)/);
 });
+
+test('background AI suggestions are gated by AI_SUGGEST_ENABLED', () => {
+  const ai = readFileSync(new URL('../lib/ai.js', import.meta.url), 'utf8');
+  const bot = readFileSync(new URL('../lib/bot.js', import.meta.url), 'utf8');
+  assert.match(ai, /if \(!AI_SUGGEST_ENABLED\) return \{ suggested: 0/);
+  assert.match(bot, /if \(!AI_SUGGEST_ENABLED\)/);
+});

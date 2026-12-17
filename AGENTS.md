@@ -79,8 +79,15 @@ No code change needed. Any agent/owner can do this in minutes:
    answers. Also send `/health` and confirm all checks pass.
 4. Update `HANDOFF.md` with a signed, dated note that Q&A was restored.
 
-To re-enable hybrid mode later, set `BOT_QA_ENABLED=false` (or delete the
-variable) and redeploy. Nothing else changes: rules, `BotState`,
+Background AI suggestions are separately gated: `AI_SUGGEST_ENABLED`
+(default ON — essential, bounded once-per-row job) controls the daily
+maintenance-cron suggestions and the `/suggest` command. Set it to
+`false` only to stop all suggestion LLM spend. Split-flag design:
+Q&A off, suggestions on.
+
+To re-enable hybrid mode later, set `BOT_QA_ENABLED=false` (or delete
+the variable) and redeploy. Leave `AI_SUGGEST_ENABLED` unset/on unless
+the owner explicitly wants suggestion spend stopped. Nothing else changes: rules, `BotState`,
 conversation memory and the webhook are untouched by the flag.
 
 Do **not** delete bot Q&A code to "clean up" — the flag is the mechanism,

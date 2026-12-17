@@ -48,6 +48,14 @@ anyone can read it.)
   (`BOT_QA_ENABLED`), confirmations/commands/alerts stay in Telegram,
   Q&A happens with whichever assistant is at hand. Revert instructions
   in `AGENTS.md`.
+- Split flags: chat Q&A off, categorisation suggestions ON (essential,
+  bounded once-per-row; `AI_SUGGEST_ENABLED=false` opts out). Background
+  AI spend must always be bounded and visible, never open-ended.
+- Suggestion enrichment: when presenting AI suggestions, the assistant
+  should process them again first — check against rules/history, group
+  by payee, flag duplicates/internal transfers/anomalies, add a plain
+  reason and a trust-rule recommendation — then present for approval.
+  Approval writes back to the Sheet/rules; nothing auto-confirms.
 - Dislikes the current Telegram setup feel (details TBD — asked
   18 Dec 2026 whether it's message volume, two bots, answer quality or
   clunky commands; update this line when answered). Planned UX pass,
