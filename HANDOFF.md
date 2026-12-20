@@ -1,5 +1,16 @@
 # Handoff — 18 Dec 2026 (latest first)
 
+## 20 Dec 2026 — Global Rules migration (Muse)
+
+- `AGENTS.md` slimmed to a thin pointer to `iTzDeb/deb-rules`
+  (`RULES.md` v1.0.0 + `projects/deb-finance-tracker.md`): version-check,
+  read core+project once per session, HANDOFF every session.
+- New `ACTIVITY.md`: append-only one-line-per-move trace with brief
+  backfill from 18 Dec 2026. HANDOFF remains the narrative.
+- No code, behaviour, flag or schedule changes. Green-lit by Deb
+  20 Dec 2026. — Muse
+
+
 ## What changed 18 Dec 2026 — Muse
 
 - **Security headers** (`vercel.json`): strict self-only CSP,
