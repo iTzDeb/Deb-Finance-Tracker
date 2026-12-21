@@ -12,3 +12,5 @@ Never log secrets or personal data. HANDOFF.md is the narrative summary.
 2026-12-20 10:05 IST | Muse | deb-finance-tracker | Sheet heaviness + Supabase/GAS strategising | parked by Deb, no code
 2026-12-20 10:24 IST | Muse | deb-finance-tracker | SMS-SBI delivery gap diagnosis from samples | parser fix design drafted, awaiting go-ahead
 2026-12-20 16:56 IST | Muse | deb-finance-tracker | Global Rules migration: AGENTS.md thin pointer to deb-rules + ACTIVITY.md, tests 143/143 | pushing
+2026-12-22 03:00 IST | Muse | deb-finance-tracker | BOT_ASK_ENABLED=true + redeploy, Telegram questions restored | done, deployed
+2026-12-22 03:01 IST | Muse | deb-finance-tracker | enrichment briefing moved 08:15 to 15:00-16:00 IST | done

@@ -1,5 +1,20 @@
 # Handoff — 18 Dec 2026 (latest first)
 
+## 22 Dec 2026 — Telegram questions restored, enrichment moved (Muse)
+
+- Deb asked to bring back instant Telegram payment questions:
+  `BOT_ASK_ENABLED=true` set in Vercel Production env + redeploy
+  (deployment READY, live 200). No code change. Automatic question
+  texts (instant ingest, morning, import) are on again; manual
+  `/ask` unchanged.
+- Muse enrichment briefing stays with Muse (WhatsApp) but moved
+  08:15 IST → 15:00-16:00 IST window, Deb's natural time. It now
+  covers only rows still open after Telegram confirmations.
+- Revert either independently: `BOT_ASK_ENABLED=false` + redeploy
+  silences Telegram questions; enrichment schedule is Muse-side.
+  — Muse, 22 Dec 2026
+
+
 ## 20 Dec 2026 — Global Rules migration (Muse)
 
 - `AGENTS.md` slimmed to a thin pointer to `iTzDeb/deb-rules`
