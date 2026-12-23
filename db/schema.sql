@@ -4,7 +4,7 @@ create schema if not exists finance;
 
 create table if not exists finance.transactions (
   id bigint generated always as identity primary key,
-  ref text not null unique,
+  ref text not null,
   logged_at timestamptz not null default now(),
   txn_date date not null,
   direction text not null check (direction in ('DEBIT','CREDIT')),

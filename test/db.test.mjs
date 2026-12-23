@@ -15,5 +15,5 @@ test('txnRowToParams maps 20-col sheet row', () => {
   assert.equal(p.length, 21);
 });
 test('insert is idempotent by ref', () => {
-  assert.match(TXN_INSERT, /on conflict \(ref\) do update/);
+  assert.match(TXN_INSERT, /on conflict \(ref, direction, account\) do update/);
 });
