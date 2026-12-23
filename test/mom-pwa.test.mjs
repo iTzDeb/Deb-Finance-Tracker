@@ -99,7 +99,7 @@ test('mom-manifest.json declares the three required icon purposes', () => {
 });
 
 test('sw.js bumps the cache and precaches the family view', () => {
-  assert.match(sw, /const CACHE = 'finance-v32';/);
+  assert.match(sw, /const CACHE = 'finance-v33';/);
   for (const path of ['./mom.html', './mom-manifest.json']) {
     assert.ok(sw.includes("'" + path + "'"), path + ' missing from precache');
   }

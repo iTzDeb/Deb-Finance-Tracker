@@ -1,5 +1,13 @@
 # Handoff — 18 Dec 2026 (latest first)
 
+## 23 Dec 2026 — Last imports in UI (Muse)
+
+Owner correction 23 Dec 2026: homepage, under Transactions
+heading. Pending API returns imports; chips show Paytm, Google
+Pay, Kotak, BOI, mother SBI coverage dates, amber when >30d
+stale. Service worker cache finance-v33. — Muse, 23 Dec 2026
+
+
 ## 23 Dec 2026 — Last import times (Muse)
 
 Owner request 23 Dec 2026. `lib/imports.js` derives per-source

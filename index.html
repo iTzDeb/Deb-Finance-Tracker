@@ -201,6 +201,11 @@ main{width:min(100%,1040px);margin:0 auto;padding:26px 20px 40px}
 .review-count span{font-size:11.5px;color:var(--muted);line-height:1.2}
 
 /* ---------- Overview ---------- */
+.imports-strip{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 2px 16px}
+.import-chip{font-size:11px;line-height:1.35;padding:5px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--panel)}
+.import-chip b{color:var(--text);font-weight:600}
+.import-chip.stale{border-color:#8a6d1f;color:#e8c766}
+.import-chip.stale b{color:#f2d98c}
 .overview-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .overview-stat{min-width:0;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:var(--paper);box-shadow:var(--paper-highlight)}
 .overview-stat span{display:block;color:var(--muted);font-size:11.5px;line-height:1.3}
@@ -622,6 +627,7 @@ function categoryIcon(item) {
 const cfg = () => { const saved = JSON.parse(localStorage.getItem('fin_cfg') || '{}'); return { ...saved, url: saved.url || DEFAULT_WEB_APP_URL }; };
 
 let items = [];
+let importTimes = [];
 const initialTab = ['pending', 'month', 'history'].includes(new URLSearchParams(location.search).get('tab')) ? new URLSearchParams(location.search).get('tab') : 'pending';
 let state = { tab: initialTab, filter: 'all', query: '', pendingView: 'rows', month: ymd(new Date()), historyFilter: 'all', historyQuery: '', historyPeriod: null };
 let ctx = null;
@@ -734,14 +740,15 @@ function bindChoiceChips(container) {
 async function loadPending() {
   const cached = JSON.parse(localStorage.getItem('fin_cache') || 'null');
   if (!items.length) {
-    if (cached) { items = cached.items; renderPending(); setStatus('Saved list · updating…'); }
+    if (cached) { items = cached.items; importTimes = cached.imports || []; renderPending(); setStatus('Saved list · updating…'); }
     else renderLoading();
   }
   try {
     const r = await api('pending');
     items = r.items;
+    importTimes = r.imports || [];
     pendingVisibleCount = 40;
-    localStorage.setItem('fin_cache', JSON.stringify({ at: Date.now(), items }));
+    localStorage.setItem('fin_cache', JSON.stringify({ at: Date.now(), items, imports: importTimes }));
     setStatus('Updated ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }));
     renderPending();
   } catch (e) {
@@ -763,6 +770,7 @@ function renderPending() {
       <div><h1>Transactions</h1><p class="page-description">Review each match before it is added to your sheet.</p></div>
       <div class="review-count"><strong>${review}</strong><span>need review</span></div>
     </div>
+    <div class="imports-strip" aria-label="Last import dates">${importTimes.filter(s => s.source.startsWith('Import-')).map(s => `<span class="import-chip${s.daysStale > 30 ? ' stale' : ''}"><b>${esc(s.label.replace(' statement', ''))}</b> ${s.latestTxn ? esc(s.latestTxn.slice(5)) : 'never'}</span>`).join('')}</div>
     <section class="overview-strip" aria-label="Pending transaction totals">
       <div class="overview-stat attention"><span>Need a decision</span><strong>${review}</strong></div>
       <div class="overview-stat"><span>Ready to confirm</span><strong>${sugg}</strong></div>
@@ -905,7 +913,7 @@ async function savePayeeGroup(group, values) {
       await historyUpdateCached(ref, updates);
     }));
     items = items.filter(item => !refs.has(String(item.ref)));
-    localStorage.setItem('fin_cache', JSON.stringify({ at: Date.now(), items }));
+    localStorage.setItem('fin_cache', JSON.stringify({ at: Date.now(), items, imports: importTimes }));
     if (state.tab === 'pending') renderPending();
     if (state.tab === 'history') renderHistory();
     toast(`Updated ${response.updated} open ${response.updated === 1 ? 'row' : 'rows'}`);
