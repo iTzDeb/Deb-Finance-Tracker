@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { txnRowToParams, TXN_INSERT } from '../lib/db.js';
 
 test('txnRowToParams maps 20-col sheet row', () => {
-  const p = txnRowToParams(['2026-12-23 10:00', '2026-12-23', 'DEBIT', 60, 'Fruit Power', 'REF1',
+  const p = txnRowToParams([46379.4167, 46379, 'DEBIT', 60, 'Fruit Power', 'REF1',
     'SMS-Kotak', 'Kotak', 'CONFIRMED', 'Personal', 'Cold coffee', '', 'cold coffee',
     '', '', '', '', '', false, false]);
   assert.equal(p[0], 'REF1');
