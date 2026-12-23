@@ -1,5 +1,18 @@
 # Handoff — 18 Dec 2026 (latest first)
 
+## 23 Dec 2026 — GAS legacy retired, forwarder live (Muse)
+
+Owner go-ahead 23 Dec 2026. Legacy GAS project (5 files, 1,351
+lines) replaced with gas-forwarder/Code.gs only. cleanupLegacy
+deleted 5 triggers (syncRows 10m, ingestGmail hourly,
+suggestOpenRows 23:00, sendDigest 09:00+19:00) and legacy
+properties TG_TOKEN/TG_CHAT/GEMINI_KEY/DEEPSEEK_KEY. setup
+created single forwardNewMail trigger every 10m, label
+FinanceForwarded. First run: forwarded=3 added=0 (deduped).
+Email ingest now Kotak alerts to Vercel only; no GAS Sheet
+writes, sync, suggestions or digest. — Muse, 23 Dec 2026
+
+
 ## 23 Dec 2026 — Trusted note templates + backfill (Muse)
 
 Owner go-ahead 23 Dec 2026, backfill included. Rules tab column

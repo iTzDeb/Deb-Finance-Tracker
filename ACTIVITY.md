@@ -19,3 +19,4 @@ Never log secrets or personal data. HANDOFF.md is the narrative summary.
 2026-12-23 18:06 IST | Muse | deb-finance-tracker | last import times /imports + digest stale warning | building
 2026-12-23 18:08 IST | Muse | deb-finance-tracker | last import chips under Transactions heading | building
 2026-12-23 18:18 IST | Muse | deb-finance-tracker | trusted note templates + backfill 215 | building
+2026-12-23 18:47 IST | Muse | deb-finance-tracker | GAS legacy retired, forwarder live forwarded=3 added=0 | done
