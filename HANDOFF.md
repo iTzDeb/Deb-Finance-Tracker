@@ -1,5 +1,14 @@
 # Handoff — 18 Dec 2026 (latest first)
 
+## 23 Dec 2026 — Suggestion reply + TCR category (Muse)
+
+Owner replied "move them to TCR category" to a Stationery
+suggestion; bot Q&A off blocked it. Sudesh Kumar Singh 7 rows
+moved to new TCR category, rule updated. Bot now parses
+deterministic "move to X category" replies to suggestion
+messages without Q&A. — Muse, 23 Dec 2026
+
+
 ## 23 Dec 2026 — Last imports in UI (Muse)
 
 Owner correction 23 Dec 2026: homepage, under Transactions
