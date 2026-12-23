@@ -1,5 +1,18 @@
 # Handoff — 18 Dec 2026 (latest first)
 
+## 23 Dec 2026 — Pending-payee alarm (Muse)
+
+Owner go-ahead 23 Dec 2026. New payment from a payee with previous
+pending rows: immediate Telegram alarm bypassing 7-day question
+cooldown, previous pending rows listed with dates/amounts/notes,
+max one alarm per payee per 24h. Every question carries an
+"Add note" option; owner replies in own words, note + category
+attach to whole group. Category picker now uses live Categories
+tab. SMS names: Kotak 100%, BOI 93%, mother SBI 0% (parser gap).
+Revert: BOT_ASK_ENABLED=false silences questions/alarms.
+— Muse, 23 Dec 2026
+
+
 ## 23 Dec 2026 — Category review engine, all phases (Muse)
 
 Owner go-ahead 23 Dec 2026: full plan, all phases, recategorisation

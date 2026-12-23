@@ -40,3 +40,14 @@ test('otherWatch alerts past 5 percent', () => {
   assert.equal(otherWatch([row({ category: 'Other' })]).alert, true);
   assert.equal(otherWatch([row({})]).alert, false);
 });
+
+import { pendingForPayee } from '../lib/bot.js';
+test('pendingForPayee finds previous open rows, excludes current', () => {
+  const all = [
+    { counterparty: 'Rajeev Gupta', status: 'NEEDS REVIEW', ref: 'a' },
+    { counterparty: 'Rajeev Gupta', status: 'CONFIRMED', ref: 'b' },
+    { counterparty: 'Rajeev Gupta', status: 'PENDING', ref: 'c' },
+    { counterparty: 'Other', status: 'PENDING', ref: 'd' }
+  ];
+  assert.deepEqual(pendingForPayee(all, 'Rajeev Gupta', ['c']).map(t => t.ref), ['a']);
+});
