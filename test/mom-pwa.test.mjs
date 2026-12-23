@@ -116,7 +116,8 @@ test('vercel.json adds the /mom rewrite without dropping functions or crons', ()
   assert.deepEqual(vercel.functions, { 'api/*.js': { maxDuration: 60 } });
   assert.deepEqual(vercel.crons, [
     { path: '/api/maintenance', schedule: '30 1 * * *' },
-    { path: '/api/digest', schedule: '30 3 * * *' }
+    { path: '/api/digest', schedule: '30 3 * * *' },
+    { path: '/api/backup', schedule: '30 20 * * *' }
   ]);
   assert.deepEqual(vercel.rewrites, [{ source: '/mom', destination: '/mom.html' }]);
 });

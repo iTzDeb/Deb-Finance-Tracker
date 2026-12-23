@@ -15,6 +15,7 @@ import { CRON_SECRET } from '../lib/config.js';
 import { sameSecret } from '../lib/util.js';
 import { askPending } from '../lib/bot.js';
 import { recordHeartbeat, runHealthCheck } from '../lib/health.js';
+import { runBackup } from '../lib/backup.js';
 
 // One daily job for Hobby plans: re-apply rules, then fill AI suggestions.
 // A missing AI key must not fail the rule sync.
@@ -38,7 +39,7 @@ async function digest() {
   return out;
 }
 
-const JOBS = { sync: syncRows, suggest: suggestOpenRows, digest, maintenance };
+const JOBS = { sync: syncRows, suggest: suggestOpenRows, digest, maintenance, backup: runBackup };
 
 function send(res, body, status = 200) {
   res.statusCode = status;
