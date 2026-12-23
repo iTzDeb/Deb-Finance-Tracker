@@ -1,5 +1,18 @@
 # Handoff — 18 Dec 2026 (latest first)
 
+## 23 Dec 2026 — Supabase caller swap + import action (Muse)
+
+Quota corrected to 75%, build continued. lib/db-sheet.js adapter
+implements sheet row-array contract over finance Postgres;
+lib/sheet.js dispatches by FINANCE_DB (sheet default, supabase
+adapter). lib/migrate.js dbImport action (key-protected, sheet
+mode only, dry=1 supported) imports Sheet->DB idempotently and
+returns sheet vs DB counts. Schema run by owner, DATABASE_URL +
+FINANCE_DB=sheet set in Vercel. Tests 152/152. NOT cut over.
+Next: dbImport dry, dbImport real, verify counts match, flip
+FINANCE_DB=supabase, live checks. — Muse, 23 Dec 2026
+
+
 ## 23 Dec 2026 — Supabase migration foundation (Muse)
 
 Owner go-ahead 23 Dec 2026, build till quota 88% then stop+record.
