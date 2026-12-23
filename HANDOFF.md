@@ -1,5 +1,14 @@
 # Handoff — 18 Dec 2026 (latest first)
 
+## 23 Dec 2026 — Last import times (Muse)
+
+Owner request 23 Dec 2026. `lib/imports.js` derives per-source
+last logged date + coverage end from Transactions (no extra
+state). Telegram `/imports` lists Paytm, Google Pay, Kotak, BOI,
+mother SBI, email and SMS sources; digest warns when an import
+source is >30 days stale. — Muse, 23 Dec 2026
+
+
 ## 23 Dec 2026 — Pending-payee alarm (Muse)
 
 Owner go-ahead 23 Dec 2026. New payment from a payee with previous

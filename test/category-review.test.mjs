@@ -51,3 +51,15 @@ test('pendingForPayee finds previous open rows, excludes current', () => {
   ];
   assert.deepEqual(pendingForPayee(all, 'Rajeev Gupta', ['c']).map(t => t.ref), ['a']);
 });
+
+import { lastImports } from '../lib/imports.js';
+test('lastImports reports last logged and coverage per source', () => {
+  const txns = [
+    { source: 'Import-Paytm', loggedAt: '2026-12-12 16:13', date: '2026-12-12' },
+    { source: 'Import-Paytm', loggedAt: '2026-12-01 10:00', date: '2026-11-30' }
+  ];
+  const paytm = lastImports(txns, { today: new Date('2026-12-23') }).find(s => s.source === 'Import-Paytm');
+  assert.equal(paytm.lastLogged, '2026-12-12 16:13');
+  assert.equal(paytm.latestTxn, '2026-12-12');
+  assert.equal(paytm.daysStale, 11);
+});
