@@ -1,5 +1,18 @@
 # Handoff — 18 Dec 2026 (latest first)
 
+## 23 Dec 2026 — Supabase migration foundation (Muse)
+
+Owner go-ahead 23 Dec 2026, build till quota 88% then stop+record.
+Done: db/schema.sql (finance schema, 7 tables, 3 views, RLS deny-all,
+idempotent), lib/db.js (plain pg SQL, FINANCE_DB flag default sheet,
+txn mapping + queries), scripts/import-to-supabase.mjs (idempotent
+Sheet->DB import, --dry-run), pg dependency, db tests. Tests 152/152.
+NOT done: schema not yet run in Supabase, import not run, callers not
+swapped, no cutover. Sheet remains source of truth. Next: Deb runs
+schema.sql, sets DATABASE_URL, dry-run import, dual-read verify,
+caller swap behind FINANCE_DB flag, cutover flip. — Muse, 23 Dec 2026
+
+
 ## 23 Dec 2026 — GAS legacy retired, forwarder live (Muse)
 
 Owner go-ahead 23 Dec 2026. Legacy GAS project (5 files, 1,351
