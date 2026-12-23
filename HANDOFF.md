@@ -1,5 +1,15 @@
 # Handoff — 18 Dec 2026 (latest first)
 
+## 23 Dec 2026 — Trusted note templates + backfill (Muse)
+
+Owner go-ahead 23 Dec 2026, backfill included. Rules tab column
+G Note: trusted rule auto-confirm copies note template when row
+note empty, manual notes never overwritten. Telegram note replies
+save as template. Seeded 16 rules; backfilled 215 empty notes
+(chai 45, cigg 96, cold coffee 35, from maa 39). Beyond Bakes
+deliberately no note. — Muse, 23 Dec 2026
+
+
 ## 23 Dec 2026 — Suggestion reply + TCR category (Muse)
 
 Owner replied "move them to TCR category" to a Stationery
