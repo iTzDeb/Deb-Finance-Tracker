@@ -770,7 +770,7 @@ function renderPending() {
       <div><h1>Transactions</h1><p class="page-description">Review each match before it is added to your sheet.</p></div>
       <div class="review-count"><strong>${review}</strong><span>need review</span></div>
     </div>
-    <div class="imports-strip" aria-label="Last import dates">${importTimes.filter(s => s.source.startsWith('Import-')).map(s => `<span class="import-chip${s.daysStale > 30 ? ' stale' : ''}"><b>${esc(s.label.replace(' statement', ''))}</b> ${s.latestTxn ? esc(s.latestTxn.slice(5)) : 'never'}</span>`).join('')}</div>
+    <div class="imports-strip" aria-label="Last import dates">${importTimes.filter(s => s.source.startsWith('Import-')).map(s => `<span class="import-chip${s.daysStale > 30 ? ' stale' : ''}"><b>${esc(s.label.replace(' statement', ''))}</b> ${s.latestTxn ? esc(new Date(s.latestTxn + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) : 'never'}</span>`).join('')}</div>
     <section class="overview-strip" aria-label="Pending transaction totals">
       <div class="overview-stat attention"><span>Need a decision</span><strong>${review}</strong></div>
       <div class="overview-stat"><span>Ready to confirm</span><strong>${sugg}</strong></div>
