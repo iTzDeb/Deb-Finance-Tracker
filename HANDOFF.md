@@ -253,3 +253,11 @@ Read this first next session; then only the files the task touches.
 - Never commit secrets: `APP_KEY`, `GOOGLE_SERVICE_ACCOUNT`, `TG_TOKEN`, `MOM_PASSWORD`, `CRON_SECRET`, agent bot token live only in env/Script Properties.
 - Bot cost: one DeepSeek call per free-text message (~2–4 KB brief); buttons/commands are free.
 - Sheets API reads still dominate latency: a free-text turn reads transactions once plus a few `BotState` cells.
+
+
+## Supabase cutover (Muse, 23 Dec 2026)
+- FINANCE_DB=supabase in Vercel production. finance schema (same Supabase project as dashboard) is source of truth; Google Sheet is mirror/backup only.
+- Import verified: 1,109 transactions, 197 rules, 29 categories, 223 BotQuestions, 83 BotLog, 242 BotState. Confirmed 815, Needs Review 282, Pending 12, totals exact vs Sheet.
+- Transaction identity is ref+direction+account. Same UPI ref appears on both legs of self-transfers; ref alone is NOT unique. One true duplicate (Ainul Hasan Rs1,000 SMS-BOI) collapsed, named row kept.
+- Rollback: FINANCE_DB=sheet + redeploy, but writes after cutover exist only in DB and need reconciliation back.
+- Pending: nightly Sheet mirror export, weekly pg_dump discipline, APP_KEY rotation (exposed in screenshot 23 Dec), dashboard Money reads finance schema after stable period.

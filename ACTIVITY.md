@@ -22,3 +22,4 @@ Never log secrets or personal data. HANDOFF.md is the narrative summary.
 2026-12-23 18:47 IST | Muse | deb-finance-tracker | GAS legacy retired, forwarder live forwarded=3 added=0 | done
 2026-12-23 18:55 IST | Muse | deb-finance-tracker | Supabase foundation schema+db.js+import script, no cutover | building
 2026-12-23 19:10 IST | Muse | deb-finance-tracker | db-sheet adapter + dbImport action, no cutover | building
+- 2026-12-23 Muse: Supabase cutover live. FINANCE_DB=supabase, finance schema source of truth, Sheet mirror/backup only. Import verified 1,109 txns (1 true duplicate collapsed), counts/totals exact. Identity ref+direction+account (self-transfer legs). Pending/summary/mom live-checked.
