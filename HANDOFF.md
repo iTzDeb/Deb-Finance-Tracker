@@ -1,5 +1,29 @@
 # Handoff — 18 Dec 2026 (latest first)
 
+## 23 Dec 2026 — Category review engine, all phases (Muse)
+
+Owner go-ahead 23 Dec 2026: full plan, all phases, recategorisation
+run right after. Personal bucket only; Business/Deposit out of scope
+(separate conversation). Approval in chat for now, Telegram
+`/categories` proposal workflow kept for later.
+
+- Phase 0: AI suggester reads live Categories tab (was hardcoded
+  17), prompt/validator contradiction removed, payee history
+  (past categories + amount range) in prompt.
+- Phase 1: `lib/category-review.js` evidence pack (metrics, repeated
+  payees/tokens in blank/Other, dead candidates with hidden-evidence
+  check) + LLM changeset, no item cap, grouped by confidence.
+- Phase 2: apply approved items only; deactivate needs explicit
+  per-category approval (supervised), snapshot returned for undo;
+  rules saved for approved payees.
+- Phase 3: digest warns when blank/Other >5% personal rows.
+- Protected: Electricity, Plumbing, Staff, Rent, Tenant rent,
+  Deposit refund, Repairs, Groceries, Security Return.
+- Revert: `AI_SUGGEST_ENABLED=false` stops AI calls; review engine
+  is proposal-only until items are approved; categories deactivate,
+  never delete. — Muse, 23 Dec 2026
+
+
 ## 22 Dec 2026 — Telegram questions restored, enrichment moved (Muse)
 
 - Deb asked to bring back instant Telegram payment questions:

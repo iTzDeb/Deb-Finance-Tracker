@@ -14,3 +14,4 @@ Never log secrets or personal data. HANDOFF.md is the narrative summary.
 2026-12-20 16:56 IST | Muse | deb-finance-tracker | Global Rules migration: AGENTS.md thin pointer to deb-rules + ACTIVITY.md, tests 143/143 | pushing
 2026-12-22 03:00 IST | Muse | deb-finance-tracker | BOT_ASK_ENABLED=true + redeploy, Telegram questions restored | done, deployed
 2026-12-22 03:01 IST | Muse | deb-finance-tracker | enrichment briefing moved 08:15 to 15:00-16:00 IST | done
+2026-12-23 17:33 IST | Muse | deb-finance-tracker | category review engine all phases, personal only, before datapoints captured | building
