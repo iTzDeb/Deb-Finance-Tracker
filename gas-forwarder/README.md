@@ -1,4 +1,4 @@
-# GAS forwarder (the only Apps Script left)
+# GAS forwarder (email ingest)
 
 `Code.gs` polls Gmail for new Kotak transaction alert emails and POSTs them to
 the Vercel backend (`https://deb-finance.vercel.app/api/exec`, action `ingest`).
@@ -70,3 +70,15 @@ notifications, so after cleanup the chat only gets Vercel messages.
   `FINANCE_GMAIL_QUERY` (the default looks 7 days back).
 - Old digest still arrives → some old trigger survived; run `cleanupLegacy()`
   again and check **Triggers**.
+
+## Separate file in the same project: Drive dump
+
+`dump-to-drive.gs` in this folder is a sanitised copy of the weekly
+Drive backup script that lives in the same Apps Script project
+(account debdas350@gmail.com). It is not part of the email forwarder:
+`weeklyDumpToDrive()` runs Sundays about 3:00 am IST and saves the SQL
+dump into the Drive folder **Finance Backups**; `setupDumpTrigger()`
+creates that trigger. The folder id in the repo copy is a placeholder —
+the real id and the `FINANCE_APP_KEY` property value stay in Apps
+Script only. Full description: "Backups" in the main README.
+— Muse, 28 Dec 2026

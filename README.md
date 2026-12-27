@@ -88,6 +88,77 @@ dump, and an AI model that only *suggests* — the server validates every
 change. A separate Apps Script running as the owner saves the weekly Drive
 copy. — Muse, 28 Dec 2026
 
+## Backups
+
+The database (Supabase, `finance` schema) is the source of truth. Three
+automatic copies are made from it; none of them needs any manual step.
+
+| Copy | When | Where it lands |
+| --- | --- | --- |
+| Sheet mirror | Every night, about 2:00 am IST | The Google Sheet tabs are rewritten from the database. This is a readable mirror, not the source of truth. |
+| SQL dump to Telegram | Sundays, about 2:00 am IST, after the mirror | A `finance-dump-YYYY-MM-DD.sql` file (IST date) in the owner's Telegram chat. The caption lists the row count per table, the file size and a SHA-256 checksum. |
+| SQL dump to Google Drive | Sundays, about 3:00 am IST | The same kind of file, named `finance-dump-YYYY-MM-DD.sql` (IST date), in the Drive folder **Finance Backups**. |
+
+If the nightly mirror or the Sunday Telegram dump fails, the server sends
+a "Finance backup failed" Telegram message. A Sunday with the dump file
+in Telegram and no failure message is the success proof for those two.
+The Drive copy has no alert of its own: its success proof is a new dated
+file in **Finance Backups** (the Apps Script execution log also records
+`saved finance-dump-...`), and a failure only shows up in the Apps Script
+**Executions** list. The Telegram dump arriving does not by itself prove
+the Drive copy landed; check the folder.
+
+### The Drive copy (Apps Script)
+
+The Drive copy is made by a Google Apps Script project owned by
+**debdas350@gmail.com** — check that account is the signed-in one before
+editing anything in Apps Script. It is a separate file
+(`dump-to-drive.gs`, copy in `gas-forwarder/`) inside the same project as
+the Kotak email forwarder (`Code.gs`); the two do different jobs and
+neither replaces the other.
+
+- `weeklyDumpToDrive()` is the job the trigger runs. It asks this app's
+  server for the dump text (the `dumpText` action, which reads the
+  Supabase `finance` schema) and saves the reply as a new file in
+  **Finance Backups**. It runs as the account owner, which is why the
+  file counts against the owner's Drive storage.
+- `setupDumpTrigger()` is run once by hand. It removes any existing
+  `weeklyDumpToDrive` trigger and creates one: Sundays at about 3:00 am
+  IST (`Asia/Kolkata`). Apps Script time triggers can fire a little
+  after the nominal hour, so judge it by the file in the folder, not by
+  the exact minute.
+- The only Script Property it reads is `FINANCE_APP_KEY` (the same key
+  the forwarder uses). Property values are never written in this repo.
+  The repo copy of the script also has a placeholder where the live
+  script holds the **Finance Backups** folder id; that id stays in Apps
+  Script only.
+- Retention: the script never deletes or rotates old dumps, and no
+  retention limit has been set. Files accumulate in **Finance Backups**
+  until they are cleaned up by hand. How many to keep is still an open
+  decision, not a setting that exists today.
+
+The dashboard has its own separate Apps Script backup project and its own
+Drive folder. It is not this script: fixing or re-running one does not
+fix the other, and the two should not be merged or confused when
+checking whether a backup landed.
+
+### Restoring from a dump
+
+A dump file is a full snapshot of the data only — it contains no table
+definitions. The header at the top of every dump file carries the exact
+steps, the row count per table, and a SHA-256 checksum of the file body
+so a downloaded copy can be verified before use. In short: create the
+tables first with `db/schema.sql` on an empty database, verify the
+checksum, then run the file with `psql` and `ON_ERROR_STOP=1`. The
+restore replaces the contents of every table inside one transaction, so
+an error rolls everything back and re-running the same file is safe. It
+is still destructive: take a fresh dump before restoring over a live
+database, and try the file on a scratch database first. Transient state
+(import staging rows, bot conversation/pending/health state) is left out
+of dumps on purpose, so a restore does not resurrect stale bot actions.
+Dump files are unencrypted and contain the full transaction history —
+keep them private. — Muse, 28 Dec 2026
+
 ## Privacy & security
 
 - One owner key protects the app API.
