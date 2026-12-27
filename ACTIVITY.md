@@ -24,3 +24,4 @@ Never log secrets or personal data. HANDOFF.md is the narrative summary.
 2026-12-23 19:10 IST | Muse | deb-finance-tracker | db-sheet adapter + dbImport action, no cutover | building
 - 2026-12-23 Muse: Supabase cutover live. FINANCE_DB=supabase, finance schema source of truth, Sheet mirror/backup only. Import verified 1,109 txns (1 true duplicate collapsed), counts/totals exact. Identity ref+direction+account (self-transfer legs). Pending/summary/mom live-checked.
 - 2026-12-23 Muse: nightly Sheet mirror (2am IST cron) + Sunday SQL dump to Telegram, zero owner input, failure-only alert.
+2026-12-28 03:25 IST | Muse | deb-finance-tracker | finance backup Sunday mirror + Telegram dump, remove service-account Drive upload, GAS dumpText untouched | building

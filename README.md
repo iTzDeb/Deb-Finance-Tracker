@@ -82,9 +82,11 @@ OFL) so the PWA keeps its look offline.
 
 ## Under the hood
 
-A static PWA, a small serverless API, Google Sheets as the database, Telegram for
-the conversational layer, and an AI model that only *suggests* — the server
-validates every change.
+A static PWA, a small serverless API, Supabase as the database, a nightly
+Google Sheet mirror, Telegram for the conversational layer and weekly SQL
+dump, and an AI model that only *suggests* — the server validates every
+change. A separate Apps Script running as the owner saves the weekly Drive
+copy. — Muse, 28 Dec 2026
 
 ## Privacy & security
 

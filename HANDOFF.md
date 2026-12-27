@@ -261,3 +261,11 @@ Read this first next session; then only the files the task touches.
 - Transaction identity is ref+direction+account. Same UPI ref appears on both legs of self-transfers; ref alone is NOT unique. One true duplicate (Ainul Hasan Rs1,000 SMS-BOI) collapsed, named row kept.
 - Rollback: FINANCE_DB=sheet + redeploy, but writes after cutover exist only in DB and need reconciliation back.
 - Pending: nightly Sheet mirror export, weekly pg_dump discipline, APP_KEY rotation (exposed in screenshot 23 Dec), dashboard Money reads finance schema after stable period.
+
+
+## Finance backup fix (Muse, 28 Dec 2026)
+- Deb go-ahead 27 Dec 2026: "Go ahead, fix it in the 28 Dec batch"; clone processing approved 28 Dec 2026.
+- Sunday 02:00 IST backup now runs Sheet mirror, then `sendDumpTelegram()` SQL dump. Removed broken service-account `uploadDumpDrive()`, `dumpDrive` dispatch/action, Drive folder/auth imports. Service accounts have no personal Drive storage quota, which caused the 27 Dec failure.
+- GAS `dumpText` action untouched; separate Sunday 03:00 IST Apps Script Drive dump running as Deb remains the Drive copy.
+- Revert: `git revert <this commit>` restores the old Drive attempt, but that path is known-broken; prefer fixing forward.
+— Muse, 28 Dec 2026
