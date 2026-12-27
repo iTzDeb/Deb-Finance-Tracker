@@ -82,26 +82,27 @@ OFL) so the PWA keeps its look offline.
 
 ## Under the hood
 
-A static PWA, a small serverless API, Supabase as the database, a nightly
-Google Sheet mirror, Telegram for the conversational layer and weekly SQL
+A static PWA, a small serverless API, Supabase as the database, Telegram for the conversational layer and weekly SQL
 dump, and an AI model that only *suggests* — the server validates every
 change. A separate Apps Script running as the owner saves the weekly Drive
 copy. — Muse, 28 Dec 2026
 
 ## Backups
 
-The database (Supabase, `finance` schema) is the source of truth. Three
+The database (Supabase, `finance` schema) is the source of truth. Two
 automatic copies are made from it; none of them needs any manual step.
 
 | Copy | When | Where it lands |
 | --- | --- | --- |
-| Sheet mirror | Every night, about 2:00 am IST | The Google Sheet tabs are rewritten from the database. This is a readable mirror, not the source of truth. |
-| SQL dump to Telegram | Sundays, about 2:00 am IST, after the mirror | A `finance-dump-YYYY-MM-DD.sql` file (IST date) in the owner's Telegram chat. The caption lists the row count per table, the file size and a SHA-256 checksum. |
+| SQL dump to Telegram | Sundays, about 2:00 am IST | A `finance-dump-YYYY-MM-DD.sql` file (IST date) in the owner's Telegram chat. The caption lists the row count per table, the file size and a SHA-256 checksum. |
 | SQL dump to Google Drive | Sundays, about 3:00 am IST | The same kind of file, named `finance-dump-YYYY-MM-DD.sql` (IST date), in the Drive folder **Finance Backups**. |
 
-If the nightly mirror or the Sunday Telegram dump fails, the server sends
+If the Sunday Telegram dump fails, the server sends
 a "Finance backup failed" Telegram message. A Sunday with the dump file
-in Telegram and no failure message is the success proof for those two.
+in Telegram and no failure message is the success proof for that copy.
+The old nightly Google Sheet mirror was retired on 28 Dec 2026 (Sheets
+was the initial setup only); the Sheet is no longer a backup destination
+and its tabs will go stale. Do not read it as current data.
 The Drive copy has no alert of its own: its success proof is a new dated
 file in **Finance Backups** (the Apps Script execution log also records
 `saved finance-dump-...`), and a failure only shows up in the Apps Script
@@ -164,7 +165,7 @@ keep them private. — Muse, 28 Dec 2026
 - One owner key protects the app API.
 - The Telegram webhook is secret-protected and only the configured chat is allowed.
 - No third-party analytics.
-- Your transactions live in your own Google Sheet.
+- Your transactions live in your own Supabase database, with weekly SQL dumps to Drive and Telegram.
 
 ## For AI agents
 

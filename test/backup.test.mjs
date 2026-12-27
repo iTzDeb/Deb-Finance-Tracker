@@ -6,8 +6,8 @@ import { EXEC_ACTIONS } from '../lib/dispatch.js';
 const backup = readFileSync(new URL('../lib/backup.js', import.meta.url), 'utf8');
 const dispatch = readFileSync(new URL('../lib/dispatch.js', import.meta.url), 'utf8');
 
-test('Sunday backup mirrors to Sheet and sends SQL dump to Telegram', () => {
-  assert.match(backup, /const mirror = await mirrorToSheet\(\)/);
+test('Sunday backup sends SQL dump to Telegram, no Sheet mirror', () => {
+  assert.doesNotMatch(backup, /mirrorToSheet/);
   assert.match(backup, /istDay === 0 \? await sendDumpTelegram\(\)/);
 });
 

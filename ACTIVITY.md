@@ -26,3 +26,4 @@ Never log secrets or personal data. HANDOFF.md is the narrative summary.
 - 2026-12-23 Muse: nightly Sheet mirror (2am IST cron) + Sunday SQL dump to Telegram, zero owner input, failure-only alert.
 2026-12-28 03:25 IST | Muse | deb-finance-tracker | finance backup Sunday mirror + Telegram dump, remove service-account Drive upload, GAS dumpText untouched | building
 2026-12-28 04:11 IST | Muse | deb-finance-tracker | suggestions 5+6: dump checksum/counts/atomic restore/scrubbing + plain README Backups + sanitised GAS dump copy, sugg4 discussion only | building, not pushed
+- 2026-12-28 Muse: retired nightly Sheet mirror, backups Drive+Telegram only, consumer map in HANDOFF.

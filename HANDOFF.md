@@ -278,3 +278,9 @@ Read this first next session; then only the files the task touches.
 - Suggestion 4 (mirror temp-write): discussion only, no code. Current mirror clears each Sheet tab then rewrites it, so a mid-run failure can leave the mirror incomplete until the next night; the database is unaffected. Options to discuss: write to temp tabs then swap/rename, write-then-verify-then-clear-tail, or accept the window because the mirror is not the source of truth and the failure alert already fires. Needs Deb's call on cost/complexity vs the one-night stale-mirror risk.
 - Revert: `git revert <this commit>` restores the inserts-only dump and removes the README section; backups keep running either way, only restore safety/documentation regress.
 — Muse, 28 Dec 2026
+
+
+## Sheets retired as backup + consumer map (Muse, 28 Dec 2026)
+- Deb: "retire sheets. it was just an initial setup. go ahead for drive + telegram backup". Nightly Sheet mirror removed from runBackup; backup cron now Saturdays 20:30 UTC = Sundays 02:00 IST, Telegram SQL dump only. Drive copy remains GAS weeklyDumpToDrive Sundays ~03:00 IST via dumpText. Sheet tabs will go stale; never read Sheet as current finance data.
+- Finance data consumers: finance PWA/bot/cron read finance schema via FINANCE_DB dispatch; GAS Kotak forwarder writes via /api/exec ingest, GAS dump reads dumpText; Muse enrichment reads pending API; mom view reads API. Dashboard Money still reads Google Sheet (stale after mirror retirement) until dashboard-side absorption switches it to finance schema read-only. That switch is the remaining Sheet consumer.
+- Absorption read-path needs (dashboard side): read-only finance schema access, transactions/rules/categories aggregates, identity ref+direction+account, no writes from dashboard.
