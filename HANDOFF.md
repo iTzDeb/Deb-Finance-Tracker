@@ -1,5 +1,27 @@
 # Handoff — 18 Dec 2026 (latest first)
 
+## 1 Jan 2027 — Dashboard pending-notify bridge (Muse)
+
+Deb go: finance bridge Telegram+app latency proof. New
+`lib/pending-notify.js`, wired in `lib/ingest.js` only: immediately
+after `logTransactions` inserts, rows that landed PENDING (never
+trusted auto-CONFIRMED) fire a POST to the dashboard
+`/api/finance/pending-notify` endpoint, started before/in parallel
+with the Telegram ask (`notifyTransactions`) so app + Telegram race.
+Fire-and-forget: never throws, 5s timeout, failure logged as
+status/reason only (no key/payee/amount/ref); capture and Telegram
+cannot break if the dashboard is down. Refs deduped in-batch
+(ref+direction); dashboard re-verifies still-open and dedupes exact
+events server-side. Cap 20 matches the endpoint. Statement-import
+inserts are NOT wired (SMS/email capture only).
+Env (finance Vercel project, values set by Deb, never in repo):
+`PENDING_NOTIFY_ENABLED=true` to enable (default off; rollback =
+blank/false + redeploy), `PENDING_NOTIFY_KEY` = same value as the
+dashboard project's `FINANCE_CAPTURE_TOKEN` (sent in POST body),
+`PENDING_NOTIFY_URL` optional (defaults to the dashboard
+pending-notify endpoint). Until Deb sets ENABLED+KEY and redeploys,
+this is inert. — Muse, 1 Jan 2027
+
 ## 23 Dec 2026 — Supabase caller swap + import action (Muse)
 
 Quota corrected to 75%, build continued. lib/db-sheet.js adapter
